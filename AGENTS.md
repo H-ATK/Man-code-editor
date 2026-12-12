@@ -27,6 +27,12 @@
 - **非项目文件**：临时测试文档、截图、笔记、一次性脚本、下载/解压内容、备份，一律放 `C:\Users\20823\Desktop\Man本地文件\`（大文件放 `Man大文件`）；**不要往项目目录加无关紧要的东西**。
 - **不下载 LLVM**：依赖已安装的 Man 语言 full 包（含私有 LLVM/LLD）；运行 `环境准备\检查环境.ps1` 检查 `lanc`。
 - 本仓库不需要大文件下载脚本；需要编译器时先装 Man，找不到 `lanc` 就停下报告。
+## 🧠 编译器主从（D55）
+
+- **主力/官方编译器 = stage0**：Man 语言 `lanc`（Rust `crates/`）；本项目的构建、编辑器、发布只认它。
+- **自编译 = 秀肌肉/验证**：Man 写的 bootstrap 编译器只用于证明 Man 能自编译、固定点一致、暴露语言缺陷；**不得替换 `lanc`、不得作为默认**，产物不入库。
+- 新关键字/特性先由 Man 语言 stage0 提供；本项目不自行改编译器。
+- **规则同步**：改完本文件立即运行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\同步AI规则.ps1`。
 ## 硬规则
 
 1. **最终实现语言是 Man。** Rust/TypeScript/Tauri 只能放 `bootstrap/`，只做引导壳/协议原型；E5 必须用 Man 重写核心+UI。
