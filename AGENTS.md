@@ -1,7 +1,7 @@
 # AGENTS.md — Man 编辑器（man-ide）
 
 > 你在这个目录里只写**编辑器源码**：`C:\Users\20823\Desktop\Man编辑器开发`。
-> 设计依据：`C:\Users\20823\Desktop\编辑器设计路径.md`（先读 §0.1/§0.2）。
+> 设计依据：`C:\Users\20823\Desktop\Man编辑器设计文档\`（24 个文件；先读 `README.md`）。
 
 ## 🌐 GitHub 同步（开发期强制，2026-12-12）
 
@@ -14,6 +14,11 @@
 - **换行**：`.gitattributes` 统一 LF（`.cmd`/`.bat` 除外）。
 - **不打版本 tag、不按每次变动发 Release、不 bump 版本号**（开发期）。
 - 推送失败（认证/网络）→ 停下报告；不 force push、不改 remote、不重新 init。
+
+## 📦 语言安装边界（D53）
+
+- LLVM/LLD/std/sysroot 属于 **Man 语言 full 包**；编辑器**不安装、不捆绑** LLVM。
+- 编辑器只通过 `lanc` CLI/LSP 接入；找不到 `lanc` 时引导安装语言 full 包，不要求用户单独装 LLVM。
 
 ## 硬规则
 
@@ -33,7 +38,7 @@ Get-Location
 # 必须是 C:\Users\20823\Desktop\Man编辑器开发
 ```
 
-- 读 `编辑器设计路径.md`。
+- 读 `Man编辑器设计文档\README.md`。
 - 确认 `lanc` 版本和 `man-ui` 版本。
 - 只用编辑工具改源码。
 
