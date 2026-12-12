@@ -2,7 +2,7 @@
 /target/
 /build/
 /dist/stage/
-/dist/tmp/
+/dist/tmp/`n/dist/out/
 node_modules/
 *.pdb
 *.ilk

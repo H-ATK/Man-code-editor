@@ -8,8 +8,11 @@
 - **仓库**：`https://github.com/H-ATK/Man-code-editor.git`（SHA-256 对象格式；不要用 SHA-1 重新 init）。
 - **本机网络**：`github.com:443` 被网络阻断，`origin` 已改为 SSH 别名 `gh-man-editor`（`ssh.github.com:443` + deploy key）；**不要改回 HTTPS**。
 - 改完源码后运行：`pwsh scripts/github-sync.ps1 -Message "..."`；只推 `main`。
-- 只提交源码 + `dist` 打包产物（zip/exe/msi/deb/rpm/tar.zst）；不提交 `target/`、`build/`、`node_modules/`、日志、临时文件、密钥、IDE 配置。
-- **不打 tag、不发布 Release、不 bump 版本号**（开发期）。
+- **只提交**：项目源码（文本）。
+- **产物不入库**：用 `pwsh scripts/publish-artifacts.ps1` 发到 GitHub Releases 的滚动 `dev-latest` 预发布（替换附件，不 bump 版本）。
+- **不提交**：`dist/out/`、`target/`、`build/`、`node_modules/`、日志/临时文件、密钥、IDE 配置。
+- **换行**：`.gitattributes` 统一 LF（`.cmd`/`.bat` 除外）。
+- **不打版本 tag、不按每次变动发 Release、不 bump 版本号**（开发期）。
 - 推送失败（认证/网络）→ 停下报告；不 force push、不改 remote、不重新 init。
 
 ## 硬规则
