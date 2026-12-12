@@ -33,6 +33,12 @@
 - **自编译 = 秀肌肉/验证**：Man 写的 bootstrap 编译器只用于证明 Man 能自编译、固定点一致、暴露语言缺陷；**不得替换 `lanc`、不得作为默认**，产物不入库。
 - 新关键字/特性先由 Man 语言 stage0 提供；本项目不自行改编译器。
 - **规则同步**：改完本文件立即运行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\同步AI规则.ps1`。
+## 📚 设计文档位置
+
+- 编辑器设计文档：`C:\Users\20823\Desktop\Man编辑器设计文档\`（24 个文件；先读 `README.md`）
+- 系统设计文档：`C:\Users\20823\Desktop\Pure系统设计文档\系统设计路径.md`（暂不重构，只有原文件）
+- 两边文档分别维护，不要混放；编辑器只读系统文档里的四产品边界/U 轨道。
+
 ## 硬规则
 
 1. **最终实现语言是 Man。** Rust/TypeScript/Tauri 只能放 `bootstrap/`，只做引导壳/协议原型；E5 必须用 Man 重写核心+UI。
