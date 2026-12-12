@@ -20,6 +20,12 @@
 - LLVM/LLD/std/sysroot 属于 **Man 语言 full 包**；编辑器**不安装、不捆绑** LLVM。
 - 编辑器只通过 `lanc` CLI/LSP 接入；找不到 `lanc` 时引导安装语言 full 包，不要求用户单独装 LLVM。
 
+
+## 🧰 开发工作区（D54）
+
+- 本仓库提交全部源码/文档/测试/脚本/配置；	arget/、uild/、dist/out/ 等生成物不入库。
+- **不下载 LLVM**：依赖已安装的 Man 语言 full 包（含私有 LLVM/LLD）；运行 环境准备\\检查环境.ps1 检查 lanc。
+- 本仓库不需要大文件下载脚本；需要编译器时先装 Man，找不到 lanc 就停下报告。
 ## 硬规则
 
 1. **最终实现语言是 Man。** Rust/TypeScript/Tauri 只能放 `bootstrap/`，只做引导壳/协议原型；E5 必须用 Man 重写核心+UI。
