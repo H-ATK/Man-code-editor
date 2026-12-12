@@ -6,6 +6,7 @@
 ## 🌐 GitHub 同步（开发期强制，2026-12-12）
 
 - **仓库**：`https://github.com/H-ATK/Man-code-editor.git`（SHA-256 对象格式；不要用 SHA-1 重新 init）。
+- **本机网络**：`github.com:443` 被网络阻断，`origin` 已改为 SSH 别名 `gh-man-editor`（`ssh.github.com:443` + deploy key）；**不要改回 HTTPS**。
 - 改完源码后运行：`pwsh scripts/github-sync.ps1 -Message "..."`；只推 `main`。
 - 只提交源码 + `dist` 打包产物（zip/exe/msi/deb/rpm/tar.zst）；不提交 `target/`、`build/`、`node_modules/`、日志、临时文件、密钥、IDE 配置。
 - **不打 tag、不发布 Release、不 bump 版本号**（开发期）。
