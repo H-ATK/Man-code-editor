@@ -3,6 +3,23 @@
 > 你在这个目录里只写**编辑器源码**：`C:\Users\20823\Desktop\Man编辑器开发`。
 > 设计依据：`C:\Users\20823\Desktop\Man编辑器设计文档\`（24 个文件；先读 `README.md`）。
 
+## 🧹 轮末清理测试孤儿进程（强制；2026-12-15 用户要求）
+
+> **每轮结束时必须把测试时启动的孤儿程序关掉**；否则残留进程会持续占用 CPU/GPU/内存。**未清理 = 本轮未完成，不得进入下一轮。**
+
+- **检查**：本轮测试启动的 `lanc`（含 `lanc lsp`/`lanc dap`/`lanc run` 子进程）、编辑器/UI 测试 harness、headless 测试服务、文件监听/调试/串口/日志进程、QEMU（若测试用到）、测试 exe、后台 `powershell`/`cmd`/`sh` 脚本、DSH 后台作业，全部收尾。
+- **先查后杀**：
+  ```powershell
+  Get-CimInstance Win32_Process | Where-Object {
+    $_.Name -match '^(lanc|qemu-system)' -or $_.CommandLine -match 'lanc-\d+|man-temp|man-ide|man-editor|target\\debug'
+  } | Select-Object ProcessId,ParentProcessId,Name,CreationDate,CommandLine | Format-List
+  Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Id,ProcessName,CPU,StartTime
+  ```
+  核对命令行/路径/父进程后按 PID 清理：`Stop-Process -Id <pid> -Force`（必要时 `taskkill /PID <pid> /T /F`）；PowerShell 作业 `Get-Job | Stop-Job | Remove-Job`；DSH 后台作业 `job_kill`。
+- **禁止**无差别按名杀（`Stop-Process -Name lanc` / `pkill qemu` 等）：会误杀并行 AI、其他项目或用户程序；拿不准先报告 PID/命令行，不杀别人正在跑的测试。
+- **测试写法**：不 detach；超时/看门狗；`try/finally` 或 trap 回收子进程树；LSP/DAP 及管道显式关闭；QEMU 超时并回收；临时目录清理；不要用孤儿进程当常驻服务。
+- **收尾证据**：轮次汇报写清理前后候选进程数、已杀 PID/名称/原因、确认无本仓库测试孤儿；清不掉就报告并阻塞下一轮。语言仓库 2026-12-15 曾发现 10 个孤儿 `a.out`（`lanc-*` 临时目录）持续占 CPU，已清理。
+
 ## 🧭 版本口径与 1.0 范围（2026-12-15，用户明确；D82）
 
 - **当前没有任何已发布版本**；当前开发主线=未来 1.0 本体；1.0 未发布。
