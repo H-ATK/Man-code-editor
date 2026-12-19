@@ -1,8 +1,8 @@
 # AGENTS.md — Man 编辑器（man-ide）
 
 > 你在这个目录里只写**编辑器源码**：`C:\Users\20823\Desktop\Man编辑器开发`。
-> 设计依据：`C:\Users\20823\Desktop\Man编辑器设计文档\`（28 个文件：01–26 章 + README + 工程台账；先读 `README.md` 与 `26-项目中心与四种开发模式.md`）。
-> **项目中心与四模式（2026-12-19 用户决定，ED-48/ED-49，必做）**：编辑器必须有主窗口/项目中心（显示/创建项目，AS 风格）；当前四模式 = ISO 开发（ISO/系统镜像，**非 iOS**）、应用开发、嵌入式开发、库开发；四者全部必做，不是可选/实验/可删；创建先选模式、一项目一模式、按模式页/库白名单/目标/产物；规则见 26 章，并由编译器/包管理器/打包/CI 强制（不能只靠编辑器提示）；实现随 Gate-E/后续阶段，Gate-L 未过不写编辑器代码。**驱动与 UI 库按 26.8/ED-49 分配**：应用不直连驱动/MMIO，只用应用 UI；ISO 用系统 UI/系统驱动；嵌入式用 BSP/驱动和专用嵌入式 UI；driver/UI 库按 `kind`+`supported_modes` 限制；UI 仓不按四模式拉四仓（现有 app/system 2 个；embedded/core 按需；不建 Man-ui-library/空仓，见 26.8.7/ED-50）。
+> 设计依据：`C:\Users\20823\Desktop\Man编辑器设计文档\`（28 个文件：01–26 章 + README + 工程台账；先读 `README.md` 与 `26-项目中心与五种开发模式.md`）。
+> **项目中心与五模式（2026-12-19 用户决定，ED-48/ED-49/ED-50，必做）**：编辑器必须有主窗口/项目中心（显示/创建项目，AS 风格）；当前五模式 = ISO 开发（ISO/系统镜像，**非 iOS**）、应用开发、嵌入式开发、**驱动开发**、库开发；五者全部必做，不是可选/实验/可删；创建先选模式、一项目一模式、按模式页/库白名单/目标/产物；规则见 26 章（`26-项目中心与五种开发模式.md`），并由编译器/包管理器/打包/CI 强制；实现随 Gate-E/后续，Gate-L 未过不写编辑器代码。**驱动/UI 库按 26.8/ED-49 分配**：driver 模式无 UI；应用不直连驱动/MMIO，只用应用 UI；ISO 用系统 UI/系统驱动；嵌入式用 BSP/驱动+嵌入式 UI；三 UI 仓 app/system/embedded；不建 Man-ui-library/空仓（ED-50）。
 
 ## 🧹 轮末清理测试孤儿进程（强制；2026-12-15 用户要求）
 
@@ -60,9 +60,9 @@
 - **规则同步**：改完本文件立即运行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\同步AI规则.ps1`。
 ## 📚 设计文档位置
 
-- 编辑器设计文档：`C:\Users\20823\Desktop\Man编辑器设计文档\`（28 个文件：01–26 章 + README + 工程台账；先读 `README.md` 与 `26-项目中心与四种开发模式.md`）
+- 编辑器设计文档：`C:\Users\20823\Desktop\Man编辑器设计文档\`（28 个文件：01–26 章 + README + 工程台账；先读 `README.md` 与 `26-项目中心与五种开发模式.md`）
 - 系统设计文档：`C:\Users\20823\Desktop\Pure系统设计文档\系统设计路径.md`（暂不重构，只有原文件）
-- 应用 UI 库开发清单：`C:\Users\20823\Desktop\Man语言ui库-开发规划清单.md`（编辑器只提 `MU-REQ`，不写 UI 源码/不复制控件）；系统 UI 另仓 `Man-ui-pure-system`（`pure系统ui库`），不属于编辑器
+- 应用 UI 库开发清单：`C:\Users\20823\Desktop\Man语言ui库-开发规划清单.md`（编辑器只提 `MU-REQ`，不写 UI 源码/不复制控件）；系统 UI 另仓 `Man-ui-pure-system`（`pure系统ui库`）、嵌入式 UI 另仓 `Man-ui-embedded`（`embedded系统ui库`），均不属于编辑器
 - 两边文档分别维护，不要混放；编辑器只读系统文档里的四产品边界/U 轨道。
 
 ## 硬规则
@@ -71,7 +71,7 @@
 2. **源码边界**：只改本目录。不要写 `Man语言开发/`、`Man语言ui库/`、`Pure系统开发/`、`Man-测试`。
 3. **跨平台**：Windows/Linux 都要能构建/运行；最后出 EXE/MSI/deb/rpm/tar；macOS 不做。不要写死某个 OS 的路径/快捷键/换行。
 4. **编译器进程隔离**：只通过 `lanc`/`lanc lsp`/`lanc dap`；不 import 编译器 crate，不读 AST，不共享内存。
-5. **UI 依赖**：应用 UI 库 `Man-ui-application`（本地 `Man语言ui库/`，U1/U2）；编辑器只依赖其发布物，不写该目录、不复制源码；系统 UI 库另仓 `Man-ui-pure-system`，编辑器不消费。
+5. **UI 依赖**：应用 UI 库 `Man-ui-application`（本地 `Man语言ui库/`，U1/U2）；编辑器只依赖其发布物，不写该目录、不复制源码；系统 UI 库 `Man-ui-pure-system`、嵌入式 UI 库 `Man-ui-embedded` 均另仓，编辑器不消费。
 6. **Android**：只支持调用 `lanc` 构建 `.so` target；不生成 Gradle/CMake/JNI/jniLibs/AAR/Android Studio 工程。
 7. **不复制源码**：不用 submodule/junction/`../` 路径依赖另一个产品。
 8. **缺能力就停**：L8/L9 未实现时，登记到语言路径，不要换语言绕过。
@@ -83,7 +83,7 @@ Get-Location
 # 必须是 C:\Users\20823\Desktop\Man编辑器开发
 ```
 
-- 读 `Man编辑器设计文档\README.md` 与 `26-项目中心与四种开发模式.md`。
+- 读 `Man编辑器设计文档\README.md` 与 `26-项目中心与五种开发模式.md`。
 - 确认 `lanc` 版本和 `man-ui` 版本。
 - 只用编辑工具改源码。
 
