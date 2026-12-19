@@ -1,7 +1,9 @@
 # AGENTS.md — Man 编辑器（man-ide）
 
+> **📢 2026-12-19 设计文档/规划清单已迁入项目仓**：本仓设计文档在 `Man编辑器开发\设计文档\`；应用+编辑器 UI 规划在 `Man应用ui库\docs\Man应用ui库-开发规划清单.md`；驱动规划在 `驱动核心库\docs\驱动库-开发规划清单.md`；旧 Desktop 路径、`workspace/design` 镜像已失效。完整迁移表见 `Man语言开发\AGENTS.md` 顶部公告。
+
 > 你在这个目录里只写**编辑器源码**：`C:\Users\20823\Desktop\Man编辑器开发`。
-> 设计依据：`C:\Users\20823\Desktop\Man编辑器设计文档\`（28 个文件：01–26 章 + README + 工程台账；先读 `README.md` 与 `26-项目中心与五种开发模式.md`）。
+> 设计依据：`C:\Users\20823\Desktop\Man编辑器开发\设计文档\`（28 个文件：01–26 章 + README + 工程台账；先读 `README.md` 与 `26-项目中心与五种开发模式.md`）。
 > **编辑器 UI 库合并（2026-12-19 用户决定，ED-52）**：编辑器 UI 库（控件/工作台组件/编辑器专用控件/MU-REQ-01..22）已合并入**应用开发 UI 库 `Man-ui-application`（本地 `Man应用ui库`）**，需求单一来源 `Man应用ui库/docs/editor-ui-requirements.md`；编辑器仓库只保留编辑器产品/工作台集成，消费该发布包；**不写 UI 库、不另立编辑器 UI 仓、不复制控件**。
 >
 > **项目中心与五模式（2026-12-19 用户决定，ED-48/ED-49/ED-50/ED-51，必做）**：编辑器必须有主窗口/项目中心（显示/创建项目，AS 风格）；当前五模式 = ISO 开发（ISO/系统镜像，**非 iOS**）、应用开发、嵌入式开发、**驱动开发**、库开发；五者全部必做，不是可选/实验/可删；创建先选模式、一项目一模式、按模式页/库白名单/目标/产物；规则见 26 章（`26-项目中心与五种开发模式.md`），并由编译器/包管理器/打包/CI 强制；实现随 Gate-E/后续，Gate-L 未过不写编辑器代码。**三 UI 仓** app/system/embedded；**四驱动库** core/common/iso/embedded（Pure 专用进 iso；Pure 只留宿主/集成）；driver 模式无 UI；不建 Man-ui-library/Man-driver-pure/空仓（ED-50/ED-51）。
@@ -62,9 +64,9 @@
 - **规则同步**：改完本文件立即运行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\同步AI规则.ps1`。
 ## 📚 设计文档位置
 
-- 编辑器设计文档：`C:\Users\20823\Desktop\Man编辑器设计文档\`（28 个文件：01–26 章 + README + 工程台账；先读 `README.md` 与 `26-项目中心与五种开发模式.md`）
-- 系统设计文档：`C:\Users\20823\Desktop\Pure系统设计文档\系统设计路径.md`（暂不重构，只有原文件）
-- 应用+编辑器 UI 库开发清单：`C:\Users\20823\Desktop\Man应用ui库-开发规划清单.md`（编辑器 UI 已合并；编辑器只提 `MU-REQ`/集成，不写 UI 源码/不复制控件）；需求单一来源 `Man应用ui库\docs\editor-ui-requirements.md`；系统 UI 另仓 `Man-ui-pure-system`（`pure系统ui库`）、嵌入式 UI 另仓 `Man-ui-embedded`（`embedded系统ui库`），均不属于编辑器
+- 编辑器设计文档：`C:\Users\20823\Desktop\Man编辑器开发\设计文档\`（28 个文件：01–26 章 + README + 工程台账；先读 `README.md` 与 `26-项目中心与五种开发模式.md`）
+- 系统设计文档：`C:\Users\20823\Desktop\Pure系统开发\设计文档\系统设计路径.md`（暂不重构，只有原文件）
+- 应用+编辑器 UI 库开发清单：`C:\Users\20823\Desktop\Man应用ui库\docs\Man应用ui库-开发规划清单.md`（编辑器 UI 已合并；编辑器只提 `MU-REQ`/集成，不写 UI 源码/不复制控件）；需求单一来源 `Man应用ui库\docs\editor-ui-requirements.md`；系统 UI 另仓 `Man-ui-pure-system`（`pure系统ui库`）、嵌入式 UI 另仓 `Man-ui-embedded`（`embedded系统ui库`），均不属于编辑器
 - 两边文档分别维护，不要混放；编辑器只读系统文档里的四产品边界/U 轨道。
 
 ## 硬规则
@@ -85,7 +87,7 @@ Get-Location
 # 必须是 C:\Users\20823\Desktop\Man编辑器开发
 ```
 
-- 读 `Man编辑器设计文档\README.md` 与 `26-项目中心与五种开发模式.md`。
+- 读 `Man编辑器开发\设计文档\README.md` 与 `26-项目中心与五种开发模式.md`。
 - 确认 `lanc` 版本和 `man-ui` 版本。
 - 只用编辑工具改源码。
 
