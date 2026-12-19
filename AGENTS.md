@@ -61,7 +61,7 @@
 
 - 编辑器设计文档：`C:\Users\20823\Desktop\Man编辑器设计文档\`（24 个文件；先读 `README.md`）
 - 系统设计文档：`C:\Users\20823\Desktop\Pure系统设计文档\系统设计路径.md`（暂不重构，只有原文件）
-- UI 库开发清单：`C:\Users\20823\Desktop\Man语言ui库-开发规划清单.md`（编辑器只提 `MU-REQ`，不写 UI 源码/不复制控件）
+- 应用 UI 库开发清单：`C:\Users\20823\Desktop\Man语言ui库-开发规划清单.md`（编辑器只提 `MU-REQ`，不写 UI 源码/不复制控件）；系统 UI 另仓 `Man-ui-pure-system`（`pure系统ui库`），不属于编辑器
 - 两边文档分别维护，不要混放；编辑器只读系统文档里的四产品边界/U 轨道。
 
 ## 硬规则
@@ -70,7 +70,7 @@
 2. **源码边界**：只改本目录。不要写 `Man语言开发/`、`Man语言ui库/`、`Pure系统开发/`、`Man-测试`。
 3. **跨平台**：Windows/Linux 都要能构建/运行；最后出 EXE/MSI/deb/rpm/tar；macOS 不做。不要写死某个 OS 的路径/快捷键/换行。
 4. **编译器进程隔离**：只通过 `lanc`/`lanc lsp`/`lanc dap`；不 import 编译器 crate，不读 AST，不共享内存。
-5. **UI 依赖**：`man-ui` 是独立产品仓库 `Man语言ui库/`（U1/U2）；编辑器只依赖发布物，不写该目录、不复制源码。
+5. **UI 依赖**：应用 UI 库 `Man-ui-application`（本地 `Man语言ui库/`，U1/U2）；编辑器只依赖其发布物，不写该目录、不复制源码；系统 UI 库另仓 `Man-ui-pure-system`，编辑器不消费。
 6. **Android**：只支持调用 `lanc` 构建 `.so` target；不生成 Gradle/CMake/JNI/jniLibs/AAR/Android Studio 工程。
 7. **不复制源码**：不用 submodule/junction/`../` 路径依赖另一个产品。
 8. **缺能力就停**：L8/L9 未实现时，登记到语言路径，不要换语言绕过。
