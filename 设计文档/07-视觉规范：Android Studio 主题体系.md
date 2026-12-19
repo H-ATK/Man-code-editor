@@ -4,7 +4,9 @@
 > **token 单一源（2026-12-14 收口）**：**token API 与默认值归 `man-ui`**（U2 theme 模块）；本章只做 **AS 映射与使用说明**（编辑器怎么用 token、尺寸/对比度/未使用灰的视觉口径），**不另建 loader/theme 引擎**。本章给出的 hex/尺寸是**建议默认值（目标/待 man-ui 校准）**，最终以 man-ui 发布物为准。
 > **只参照 AS（Darcula/IntelliJ 新 UI）的布局与密度**，**不复制任何 Android Studio 素材/图标/字体文件**（§3.8.5）；所有色值与图标都是 Man 自定。
 > 颜色以**表格给精确 hex**，并附 WCAG 对比度（按 WCAG 2.1 相对亮度公式计算，四舍五入到 0.1）。本章的 token 名是**跨章稳定契约**（§3.3、§3.13），09 章与 23 章必须用同一套名字；**值由 man-ui 校准**。
-> **本文件 2026-12-14 收口。**
+> **本文件 2026-12-14 收口；2026-12-19 用户指定默认主色。**
+>
+> **2026-12-19 用户指定（默认主色）**：**编辑器默认主题主色/强调色 = `#8384FF`**（与 Pure 默认主色一致）；`ui.accent.bg` / `ui.border.focus` / `icon.accent.fg` 默认采用；hover/pressed/选区/前景等派生 token 由 man-ui 在 U2 theme 中以 `#8384FF` 校准并做对比度校验；最终以 man-ui token API 默认值为准。旧 AS 映射中的蓝色 `#3574F0` 被本决定覆盖。
 
 | 项 | 值 |
 |---|---|
@@ -178,13 +180,13 @@ icon.<用途>[.<状态>]            例如 icon.tool.project / icon.gutter.break
 | `ui.text.inverse.fg` | `#1E1F22` | `#FFFFFF` | — | — | 反白（主按钮文字） |
 | `ui.border.default` | `#393B40` | `#D3D6DB` | — | — | 控件边框/分隔 |
 | `ui.divider.fg` | `#34373B` | `#E3E6EA` | — | — | 1px 分隔线 |
-| `ui.border.focus` | `#3574F0` | `#3574F0` | 3.9 | 4.3 | 焦点环/分割条悬停（非文本，≥3:1 达标） |
-| `ui.accent.bg` | `#3574F0` | `#3574F0` | — | — | 主按钮/进度/停放预览 |
-| `ui.accent.hover.bg` | `#4A82F2` | `#2A64D8` | — | — | 主按钮悬停 |
+| `ui.border.focus` | `#8384FF` | `#8384FF` | ≈5.2 | ≈3.1 | 焦点环/分割条悬停（非文本，≥3:1 达标；亮色 3.1 仅非文本） |
+| `ui.accent.bg` | `#8384FF` | `#8384FF` | — | — | 默认主色；主按钮/进度/停放预览/强调填充 |
+| `ui.accent.hover.bg` | `#9A9BFF` | `#6E70F0` | — | — | 主按钮悬停（由 `#8384FF` 派生，待 man-ui 校准） |
 | `ui.scrollbar.thumb.bg` | `#4A4E55` | `#C6CAD1` | — | — | 滚动条滑块 |
 | `ui.scrollbar.thumb.hover.bg` | `#5C616A` | `#ADB2BA` | — | — | 滑块悬停 |
 
-> ⚠️ `ui.accent.bg` 作为**文字**色在暗色下只有 3.9:1（不达 AA）→ **只用于填充/边框/进度**，链接文字一律用 `ui.text.link.fg`。
+> ⚠️ **2026-12-19 主色 `#8384FF` 对比度**：对 `#1E1F22` 约 5.2:1（暗色正文可达 AA）；对白/亮底约 3.1:1（**不达 AA 正文**）→ **主色只用于填充/边框/图标/强调；亮色下正文/白字需由 man-ui 派生可访问前景（如 `ui.text.link.fg`）**；主按钮白字同样约 3.1:1，亮色/大字号/加粗需按对比度规则处理。旧 `#3574F0` 的 3.9 说明作废。
 
 **图标前景色 token（供 §3.8 使用）**：
 
@@ -194,7 +196,7 @@ icon.<用途>[.<状态>]            例如 icon.tool.project / icon.gutter.break
 | `icon.fg.hover` | `#DFE1E5` | `#1F2328` | 悬停 |
 | `icon.fg.selected` | `#DFE1E5` | `#1F2328` | 选中 |
 | `icon.fg.disabled` | `#6F737A` | `#8A8F96` | 禁用 |
-| `icon.accent.fg` | `#6BA1FF` | `#1F5FBF` | 强调图标（运行/链接） |
+| `icon.accent.fg` | `#8384FF` | `#8384FF` | 强调图标（运行/链接；亮色仅非文本/大尺寸） |
 
 #### 3.4.3 状态色
 
