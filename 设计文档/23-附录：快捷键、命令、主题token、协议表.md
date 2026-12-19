@@ -283,7 +283,7 @@
 | `fg.muted` | `#808080` | `#6E6E6E` | 次要文本（状态栏/提示） | UI |
 | `fg.disabled` | `#5A5A5A` | `#A0A0A0` | 禁用文本 | UI |
 | `border.default` | `#4E5254` | `#D1D3D9` | 分隔线/边框 | UI |
-| `border.focus` | `#8384FF` | `#8384FF` | 焦点边框（默认主色；2026-12-19） | UI |
+| `border.focus` | `#8384FF` | `#8384FF` | 焦点边框（默认强调色；2026-12-19；深浅主题同色） | UI |
 | `selection.bg` | `#214283` | `#BBDDFF` | 选区背景 | 状态 |
 | `selection.fg` | `#FFFFFF` | `#000000` | 选区文本 | 状态 |
 | `selection.inactive.bg` | `#3A3F45` | `#D9E7F8` | 失焦选区 | 状态 |
