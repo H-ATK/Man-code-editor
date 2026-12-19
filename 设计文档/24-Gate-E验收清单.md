@@ -3,7 +3,7 @@
 > **2026-12-19 项目中心与五模式（ED-48，必做）**：26 章五模式（ISO/应用/嵌入式/驱动/库）均必做，不是可选；**Gate-E 判定仍按本清单 GE-01..04/E0–E5，不把 ISO/嵌入式/驱动/应用原生提前纳入 Gate-E**；模式就绪门 DM-*（含 DM-DRV）按 26 章分阶段；Gate-E 通过 ≠ 五模式完成；不得伪造可用或标可选。
 
 > 状态（校准日 **2026-12-14**）：**Gate-L 未过**（`..\Man语言开发\status\manifest.json` 的 `gates.gate_l` 当前为 `NOT_PASSED`）→ 本清单**全部 ⬜**，任何项不得提前标 ✅。本文件只定义验收，不写代码、不自证。
-> 上级：`20-路线图与里程碑E0-E5.md`（E0–E5 里程碑与 ET-20 编号）、`C:\Users\20823\Desktop\Man语言开发\规划清单\Man三环Gate清单.md`（GE-01..GE-04）；语言侧对齐语言 `17` 章 GL-01..GL-10、`22` 章 GAP-01..GAP-27、`23/24` 章（并发/平台契约）。与 `18`（测试）、`19`（安全/信任）、`20`（路线）**同批校准**。
+> 上级：`20-路线图与里程碑E0-E5.md`（E0–E5 里程碑与 ET-20 编号）、`C:\Users\20823\Desktop\Man语言开发\规划清单\Man三环Gate清单.md`（GE-01..GE-04）；语言侧对齐语言 `17` 章 GL-01..GL-11、`22` 章 GAP-01..GAP-27、`23/24` 章（并发/平台契约）。与 `18`（测试）、`19`（安全/信任）、`20`（路线）**同批校准**。
 > 判定规则（v2 收口）：每项 = **命令/API + 产物 + CI 证据 + 签核人**；四项缺一 → 该项不得 ✅。不得用模糊措辞（“看起来正常”“应该可以”“差不多”）冒充通过；只认命令输出、CI 运行记录、产物哈希。
 > 签核规则：**实现者不得签自己实现的项**；签核字段 = 姓名/角色 + 日期 + 证据引用（CI job 记录或产物 sha256）。**AI 不得自签**；最终 Gate-E 结论由项目负责人（用户）签字。
 > Waiver 规则：每项都写“未过时怎么办”；waiver 必须项目负责人签核、写理由/降级行为/到期条件，登记到 §8。**带 waiver 的 Gate-E 不得对外宣称“全绿”**。
@@ -14,20 +14,22 @@
 
 | # | 判定 | 命令/API | 产物 | CI 证据 | 签核人 | 降级/waiver 规则 | 状态 |
 |---|---|---|---|---|---|---|---|
-| E-01 | 语言 Gate-L 已过 | C-01：读 `status/manifest.json`，`gates.gate_l` 等于 `passed`；且三环清单 **GL-01..GL-10**（含 GL-08 平台契约、GL-09 地基硬化门、GL-10 稳定性门）逐项 ✅ 或 waiver 已登记 | status 快照（路径 + sha256）+ 三环清单核查记录 | 编辑器 CI job `gate-e/entry`（脚本 `scripts\check-gate-l.ps1`，计划）exit 0 | 语言侧契约负责人 + 项目负责人 | **不可 waiver**：Gate-L 未过 → Gate-E 不启动（D72） | ⬜ |
+| E-01 | 语言 Gate-L 已过 | C-01：读 `status/manifest.json`，`gates.gate_l` 等于 `passed`；且三环清单 **GL-01..GL-11**（含 GL-08 平台契约、GL-09 地基硬化门、GL-10 稳定性门、GL-11 系统级语言补齐）逐项 ✅ 或 waiver 已登记 | status 快照（路径 + sha256）+ 三环清单核查记录 | 编辑器 CI job `gate-e/entry`（脚本 `scripts\check-gate-l.ps1`，计划）exit 0 | 语言侧契约负责人 + 项目负责人 | **不可 waiver**：Gate-L 未过 → Gate-E 不启动（D72） | ⬜ |
 | E-02 | 语言 CLI/LSP/DAP 版本锁定 | C-02：`scripts\gen-editor-contracts.ps1 -Check` 校验 `contracts/lanc.lock.json`（lanc version/commit/sha256、`env --json.schema`、LSP capabilities 哈希、DAP adapterID）；用锁定二进制跑 `lanc --version`、`lanc env --json` | `contracts/lanc.lock.json` + 契约快照 | CI job `gate-e/entry`：锁定 sha256 与 lock 一致 | 契约快照维护人 | 不可 waiver（版本不锁定 = 结果不可复现） | ⬜ |
 | E-03 | `bootstrap/` 无产品代码（E0–E4 允许 mock/probe/夹具/benchmark；E5 终态为空） | C-03：列 `bootstrap/` 全部文件；E0–E4 只允许 `bootstrap\tests\`、`bootstrap\scripts\`、`bootstrap\mocks\`、`bootstrap\probes\`、`bootstrap\fixtures\`、`bootstrap\bench\`；**产品路径（UI/文本/索引/协议客户端）一律禁止**；E5 终态输出 0 行（测试夹具迁根 `tests/`） | 目录树快照 + 命令输出 | CI job `gate-e/entry`：越界文件数 = 0 | 编辑器评审 | 不可 waiver（入口定义；`src/` 不得有产品代码） | ⬜ |
 | E-04 | 契约快照 CI 绿 | C-04：`gen-editor-contracts.ps1 -Check` 后 `git diff --exit-code -- contracts/` 为 0；无 `lanc`/LSP/DAP 的环境对应段必须 `unavailable` 且 job 失败 | `contracts/editor-contracts.json` + diff 空日志 | CI job `gate-e/contracts` | 契约快照维护人 | 不可 waiver（**手写快照禁止**） | ⬜ |
 | E-05 | 语言侧缺口 GAP-11/GAP-21 已关闭或已登记 waiver（20 章入口口径） | C-01 附带读语言 `22` 章 GAP-11/GAP-21 状态；或 §8 有 `W-##` 覆盖：GAP-11（增量/常驻 LSP）、GAP-21（LSP 工程上下文/语言智能）关闭 | 语言 22 章状态摘录 + §8 waiver 记录 | CI job `gate-e/entry`：状态摘录存在且与 22 章一致 | 语言侧契约负责人 | 可 waiver：功能面按 waiver 置灰（E1-b/E4），**不得**把未支持能力当通过 | ⬜ |
 | E-06 | 入口总签核 | 复核 E-01..E-05 证据（§7 格式）；并核对三环清单**共同门 COMMON-01**（开源 LICENSE、不圈钱/不锁定、可复现、无遥测、实际使用/诚实状态） | 签核记录 + COMMON-01 证据 | 上述 job 全绿 | 语言侧契约负责人 + 项目负责人 | 不可 waiver | ⬜ |
 
-### 0.1 与语言 Gate-L（GL-01..GL-10）的对齐
+> **顺序注（2026-12-19 审查；Gate-E 定义/GE-01..04 不变）**：Gate-E 内顺序 **U0→U1→U2→E0**；E0 起跑线 = Gate-L + U0–U2 + **E0 所需 P0 MU-REQ** + GL-08；U2 必须包含编辑器 P0 MU-REQ（`Man应用ui库\docs\editor-ui-requirements.md`）；E1/E3/E5 所需 P1/P2 MU-REQ 在 Gate-E 内补齐；**驱动库/嵌入式 UI/Pure/ISO B0 不属 Gate-E，Gate-E 前不写实现**；**E5 完整无障碍依赖 U5/U3（Gate-S 后），与 Gate-E 仅 U0–U2 冲突：建议 Gate-E 只验 U2 最小 a11y、完整 U5 后置；待用户确认（06 §4.3/EOQ-06-05）**；U5/系统 UI 不在 Gate-E。
+>
+### 0.1 与语言 Gate-L（GL-01..GL-11）的对齐
 
-> 决定书 §5 要求 GE-01..GE-04 与语言 GL-01..GL-10 对齐；下表只写**对齐关系与证据落点**，GL 判定本身属语言 17 章/三环清单。**GL-09（地基硬化门）**含地址空间/syscall、调试信息、编译器正确性；**GL-10（稳定性门）**含 edition/ABI/回归/回滚；编辑器 E1/E3/E5 的工程上下文、调试、更新体验依赖它们，不得跳过。
+> 决定书 §5 要求 GE-01..GE-04 与语言 GL-01..GL-11 对齐；下表只写**对齐关系与证据落点**，GL 判定本身属语言 17 章/三环清单。**GL-09（地基硬化门）**含地址空间/syscall、调试信息、编译器正确性；**GL-10（稳定性门）**含 edition/ABI/回归/回滚；编辑器 E1/E3/E5 的工程上下文、调试、更新体验依赖它们，不得跳过。
 
 | GE | 对齐的 GL | 对齐点 | 证据在本清单的落点 |
 |---|---|---|---|
-| 入口 E-01 | GL-01..GL-10（全部门） | Gate-E 不得先于 Gate-L（D72） | §0 E-01 + COMMON-01 |
+| 入口 E-01 | GL-01..GL-11（全部门） | Gate-E 不得先于 Gate-L（D72） | §0 E-01 + COMMON-01 |
 | GE-01 | **GL-08**（平台契约/host std）+ GL-02（L8 容器） | U1/U2 host backend 消费 host std；core portable/no_std | GE-01-1..6 + C-05/C-06/C-07/C-14 |
 | GE-02 | GL-02/GL-03/GL-04（L8/L9/L9.5 可用）、GL-05（手册/工具状态可查） | E0–E5 全 Man 依赖这些语言能力；入口已要求 GL 全过 | GE-02-1..8 + C-08..C-14 |
 | GE-03 | **GL-01**（1.0 门与质量）+ **GL-07**（契约生成） | ET-20 证据质量 + 契约快照/发布门 | GE-03-1..6 + C-15..C-19 |
@@ -35,17 +37,19 @@
 
 ---
 
-## 1. GE-01 UI 库 U0–U2（对齐语言 GL-08）
+## 1. GE-01 应用+编辑器 UI 库 U0–U2（对齐语言 GL-08）
+
+> **2026-12-19 顺序审查（编辑器 UI 合并）**：U0–U2 = 应用+编辑器 UI；**U2 必须含 E0 所需 P0 MU-REQ**（Dock/Split/TabStrip/Tree/Table/CodeEditor/Menu/Dialog/Toast/Tooltip/Scrollbar/StatusBar/Theme/Icon/Text/IME/Clipboard/DnD/A11y 的 P0 项）；P1/P2 MU-REQ 随 E1/E3/E5 在 Gate-E 内补齐；需求单一来源 `Man应用ui库\docs\editor-ui-requirements.md`；E5 完整 a11y 与 U5/U3 的顺序冲突见 §0.1/06 §4.3（待确认）；GE-01 不因编辑器 UI 合并而放宽 U0–U2 的验收。
 
 > 前置：E-01 已含 **GL-08（平台契约/host std）**；`man-ui` core 必须 **portable/no_std**，**最终 UI 必须 Man**（Rust/TS 只允许一次性 prototype，不进 UI 核心或发布包）。
 
 | # | 判定 | 命令/API | 产物 | CI 证据 | 签核人 | 降级/waiver 规则 | 状态 |
 |---|---|---|---|---|---|---|---|
-| GE-01-1 | 应用 UI U0 契约 + headless harness | C-05（U0 段）：`Man应用ui库`（应用 UI，`Man-ui-application`）仓库 headless harness 编译并运行，退出码 0；编辑器侧消费测试 C-06 | U0 契约文档（版本化）+ harness 日志 + consumer 退出码 | man-ui CI job `ui/u0` + 编辑器 job `gate-e/ge01-1` | UI 负责人 + 编辑器评审 | 不可 waiver（E5 硬前置） | ⬜ |
+| GE-01-1 | 应用+编辑器 UI U0 契约 + headless harness | C-05（U0 段）：`Man应用ui库`（应用 UI，`Man-ui-application`）仓库 headless harness 编译并运行，退出码 0；编辑器侧消费测试 C-06 | U0 契约文档（版本化）+ harness 日志 + consumer 退出码 | man-ui CI job `ui/u0` + 编辑器 job `gate-e/ge01-1` | UI 负责人 + 编辑器评审 | 不可 waiver（E5 硬前置） | ⬜ |
 | GE-01-2 | U1 几何/颜色/事件/焦点/布局/绘制列表/命中测试 | C-05（U1 段）：headless 用例集逐项断言；绘制列表输出为可 diff 文本/哈希 | 用例报告 + 绘制列表快照 | man-ui CI job `ui/u1` | UI 负责人 + 编辑器评审 | 单个视觉/焦点用例可 waiver（记 §8）；**整层不可 waiver** | ⬜ |
 | GE-01-3 | U2 文本/主题/IME/CJK/字体/damage | C-05（U2 段）：文本/主题/IME mock/CJK 宽度/字体回退/damage 契约用例 | 用例报告 + damage 契约 | man-ui CI job `ui/u2` | UI 负责人 + 编辑器评审 | **IME/CJK P0 不可 waiver**；字体回退可 waiver（记 §8） | ⬜ |
 | GE-01-4 | host backend（Windows/Linux） | C-07：Windows CI 真机跑 host backend 自检；Linux 同命令在容器跑 | 自检日志 + 平台清单 | CI matrix `gate-e/ge01-4`（Windows + Linux） | UI 负责人 + 编辑器评审 | Windows 不可 waiver；Linux 可按 25 章“Windows 先行”waiver 到 1.x（记 §8） | ⬜ |
-| GE-01-5 | `man-ui` 发布包 semver + 消费 | C-06：编辑器样例只依赖发布包编译并运行；记录 semver、包哈希 | 样例产物 + `contracts/lanc.lock.json` 中的 man-ui 版本/哈希 | CI job `gate-e/ge01-5` | 契约快照维护人 + 编辑器评审 | 不可 waiver（Gate-E 出口条件） | ⬜ |
+| GE-01-5 | 应用+编辑器 UI 发布包 semver + 消费 | C-06：编辑器样例只依赖发布包编译并运行；记录 semver、包哈希 | 样例产物 + `contracts/lanc.lock.json` 中的 man-ui 版本/哈希 | CI job `gate-e/ge01-5` | 契约快照维护人 + 编辑器评审 | 不可 waiver（Gate-E 出口条件） | ⬜ |
 | GE-01-6 | GL-08 对齐（host std 使用面） | C-14（GL-08 段）：列出 man-ui host backend 使用的语言 host std API（文件/线程/时间/进程），逐项对应语言 24 章条目；`lanc doctor --json` 0 errors | API 使用清单 + doctor JSON | CI job `gate-e/ge01-6` | 语言侧契约负责人 + UI 负责人 | 不可 waiver；若 Gate-L 对 GL-08 带 waiver，本项同步登记同一 waiver（记 §8） | ⬜ |
 
 ---
