@@ -275,7 +275,7 @@
 | Release | `-O2` | **同样默认检查溢出**（D70，不再回绕）；要 C-like 回绕必须显式 `--overflow-checks=off` | 发布构建 |
 | 自定义 | `-O1/-O3/-Os` | 同上按级别 | 高级 |
 
-> ⚠️ **D70 硬规则（旧 F-4 已撤销，禁止再写"release 会回绕"）**：`-O0..-O3/-Os` 的整数 `+ - *` 溢出**默认全部 panic**；`--overflow-checks=off` 是**显式 C-like 构建逃逸**；`unchecked {}` 是**性能承诺**（假设不溢出，溢出=UB；**不是 wrap API**）；要 wrap 用 `Wrapping<T>`/`wrapping_*`（1.x）。任何可达 panic 的构建都要求 `#[panic_handler]`（`E-NO-PANIC-HANDLER`），不再是 `-O0` 专属——编辑器 Build 失败时要按 D70 解释。
+> ⚠️ **D70 硬规则（旧 F-4 已撤销，禁止再写"release 会回绕"）**：`-O0..-O3/-Os` 的整数 `+ - *` 溢出**默认全部 panic**；`--overflow-checks=off` 是**显式 C-like 构建逃逸**；`unchecked {}` 是**性能承诺**（假设不溢出，溢出=UB；**不是 wrap API**）；要 wrap 用 `Wrapping<T>`/`wrapping_*`（1.0 内（D103；阶段后置））。任何可达 panic 的构建都要求 `#[panic_handler]`（`E-NO-PANIC-HANDLER`），不再是 `-O0` 专属——编辑器 Build 失败时要按 D70 解释。
 
 ### 4.4 输出路径规则
 

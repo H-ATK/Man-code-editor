@@ -493,7 +493,7 @@ lanc build / run / fmt / pkg / doctor            # ✅ 已实现（14 子命令�
 | `env --json` 成功，`schema` 认识 | 已知版本 | ✅ | 状态栏 `lanc <ver>` | — |
 | `--version` 成功（无 host/target；commit 可能 `unknown`） | 部分已知 | ✅ | 状态栏版本；构建目标未知时提示 | — |
 | 只能握手（`serverInfo` 硬编码 0.1.0） | `Unknown` | ✅ | `lanc (版本未知)` + 一次性提示 | `E-IDE-IPC-004`（warning） |
-| 主版本不同（`1.x` vs `2.x`） | 版本漂移 | ✅ | 提示"IDE 期望 Y、实际 X" | 记日志 |
+| 主版本不同（旧主版本 vs 新主版本） | 版本漂移 | ✅ | 提示"IDE 期望 Y、实际 X" | 记日志 |
 | `initialize` 超时/报错 | 协议不兼容 | ❌ 语言功能 | "语言服务不兼容/无法启动" | `E-IDE-IPC-002` |
 | `capabilities` 缺 `textDocumentSync` | 不可用 | ❌ | 同上 | `E-IDE-IPC-003` |
 | 能力逐项缺失（completion/definition/…；hover/inlay 已落地） | 部分可用 | ✅ | 对应功能隐藏/降级，不弹错 | — |

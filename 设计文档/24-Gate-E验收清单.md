@@ -21,7 +21,7 @@
 | E-05 | 语言侧缺口 GAP-11/GAP-21 已关闭或已登记 waiver（20 章入口口径） | C-01 附带读语言 `22` 章 GAP-11/GAP-21 状态；或 §8 有 `W-##` 覆盖：GAP-11（增量/常驻 LSP）、GAP-21（LSP 工程上下文/语言智能）关闭 | 语言 22 章状态摘录 + §8 waiver 记录 | CI job `gate-e/entry`：状态摘录存在且与 22 章一致 | 语言侧契约负责人 | 可 waiver：功能面按 waiver 置灰（E1-b/E4），**不得**把未支持能力当通过 | ⬜ |
 | E-06 | 入口总签核 | 复核 E-01..E-05 证据（§7 格式）；并核对三环清单**共同门 COMMON-01**（开源 LICENSE、不圈钱/不锁定、可复现、无遥测、实际使用/诚实状态） | 签核记录 + COMMON-01 证据 | 上述 job 全绿 | 语言侧契约负责人 + 项目负责人 | 不可 waiver | ⬜ |
 
-> **顺序注（2026-12-19 审查；Gate-E 定义/GE-01..04 不变）**：Gate-E 内顺序 **U0→U1→U2→E0**；E0 起跑线 = Gate-L + U0–U2 + **E0 所需 P0 MU-REQ** + GL-08；U2 必须包含编辑器 P0 MU-REQ（`Man应用ui库\docs\editor-ui-requirements.md`）；E1/E3/E5 所需 P1/P2 MU-REQ 在 Gate-E 内补齐；**驱动库/嵌入式 UI/Pure/ISO B0 不属 Gate-E，Gate-E 前不写实现**；**E5 完整无障碍依赖 U5/U3（Gate-S 后），与 Gate-E 仅 U0–U2 冲突：已确认（2026-12-19 用户“按你的建议来”，ED-53）Gate-E E5 只验 U2 最小 a11y（role/name/键盘可达/焦点可见）；完整 U5 后置 Gate-E 后，不作为 Gate-E 前置；见 06 §4.3/EOQ-06-05**；U5/系统 UI 不在 Gate-E。
+> **顺序注（2026-12-19 审查；Gate-E 定义/GE-01..04 不变）**：Gate-E 内顺序 **U0→U1→U2→E0**；E0 起跑线 = Gate-L + U0–U2 + **E0 所需 P0 MU-REQ** + GL-08；U2 必须包含编辑器 P0 MU-REQ（`Man应用ui库\docs\editor-ui-requirements.md`）；E1/E3/E5 所需 P1/P2 MU-REQ 在 Gate-E 内补齐；**驱动库/嵌入式 UI/Pure/ISO B0 不属 Gate-E，Gate-E 前不写实现**；**E5 完整无障碍依赖 U5/U3（Gate-S 后），与 Gate-E 仅 U0–U2 冲突：已确认（2026-12-19 用户“按你的建议来”，ED-53）Gate-E E5 只验 U2 最小 a11y（role/name/键盘可达/焦点可见）；完整 U5 按 D103 纳入 1.0、排在 Gate-E 后，不作为 Gate-E 前置；见 06 §4.3/EOQ-06-05**；U5/系统 UI 不在 Gate-E。
 >
 ### 0.1 与语言 Gate-L（GL-01..GL-11）的对齐
 
@@ -39,7 +39,7 @@
 
 ## 1. GE-01 应用+编辑器 UI 库 U0–U2（对齐语言 GL-08）
 
-> **2026-12-19 顺序审查（编辑器 UI 合并）**：U0–U2 = 应用+编辑器 UI；**U2 必须含 E0 所需 P0 MU-REQ**（Dock/Split/TabStrip/Tree/Table/CodeEditor/Menu/Dialog/Toast/Tooltip/Scrollbar/StatusBar/Theme/Icon/Text/IME/Clipboard/DnD/A11y 的 P0 项）；P1/P2 MU-REQ 随 E1/E3/E5 在 Gate-E 内补齐；需求单一来源 `Man应用ui库\docs\editor-ui-requirements.md`；E5 完整 a11y 与 U5/U3 的顺序冲突已确认（ED-53）：Gate-E E5 只验 U2 最小 a11y，完整 U5 后置 Gate-E 后；见 §0.1/06 §4.3；GE-01 不因编辑器 UI 合并而放宽 U0–U2 的验收。
+> **2026-12-19 顺序审查（编辑器 UI 合并）**：U0–U2 = 应用+编辑器 UI；**U2 必须含 E0 所需 P0 MU-REQ**（Dock/Split/TabStrip/Tree/Table/CodeEditor/Menu/Dialog/Toast/Tooltip/Scrollbar/StatusBar/Theme/Icon/Text/IME/Clipboard/DnD/A11y 的 P0 项）；P1/P2 MU-REQ 随 E1/E3/E5 在 Gate-E 内补齐；需求单一来源 `Man应用ui库\docs\editor-ui-requirements.md`；E5 完整 a11y 与 U5/U3 的顺序冲突已确认（ED-53）：Gate-E E5 只验 U2 最小 a11y，完整 U5 按 D103 纳入 1.0、排在 Gate-E 后；见 §0.1/06 §4.3；GE-01 不因编辑器 UI 合并而放宽 U0–U2 的验收。
 
 > 前置：E-01 已含 **GL-08（平台契约/host std）**；`man-ui` core 必须 **portable/no_std**，**最终 UI 必须 Man**（Rust/TS 只允许一次性 prototype，不进 UI 核心或发布包）。
 
@@ -48,7 +48,7 @@
 | GE-01-1 | 应用+编辑器 UI U0 契约 + headless harness | C-05（U0 段）：`Man应用ui库`（应用 UI，`Man-ui-application`）仓库 headless harness 编译并运行，退出码 0；编辑器侧消费测试 C-06 | U0 契约文档（版本化）+ harness 日志 + consumer 退出码 | man-ui CI job `ui/u0` + 编辑器 job `gate-e/ge01-1` | UI 负责人 + 编辑器评审 | 不可 waiver（E5 硬前置） | ⬜ |
 | GE-01-2 | U1 几何/颜色/事件/焦点/布局/绘制列表/命中测试 | C-05（U1 段）：headless 用例集逐项断言；绘制列表输出为可 diff 文本/哈希 | 用例报告 + 绘制列表快照 | man-ui CI job `ui/u1` | UI 负责人 + 编辑器评审 | 单个视觉/焦点用例可 waiver（记 §8）；**整层不可 waiver** | ⬜ |
 | GE-01-3 | U2 文本/主题/IME/CJK/字体/damage | C-05（U2 段）：文本/主题/IME mock/CJK 宽度/字体回退/damage 契约用例 | 用例报告 + damage 契约 | man-ui CI job `ui/u2` | UI 负责人 + 编辑器评审 | **IME/CJK P0 不可 waiver**；字体回退可 waiver（记 §8） | ⬜ |
-| GE-01-4 | host backend（Windows/Linux） | C-07：Windows CI 真机跑 host backend 自检；Linux 同命令在容器跑 | 自检日志 + 平台清单 | CI matrix `gate-e/ge01-4`（Windows + Linux） | UI 负责人 + 编辑器评审 | Windows 不可 waiver；Linux 可按 25 章“Windows 先行”waiver 到 1.x（记 §8） | ⬜ |
+| GE-01-4 | host backend（Windows/Linux） | C-07：Windows CI 真机跑 host backend 自检；Linux 同命令在容器跑 | 自检日志 + 平台清单 | CI matrix `gate-e/ge01-4`（Windows + Linux） | UI 负责人 + 编辑器评审 | Windows 不可 waiver；Linux 可按 25 章“Windows 先行”waiver 到 1.0 内（D103；阶段后置）（记 §8） | ⬜ |
 | GE-01-5 | 应用+编辑器 UI 发布包 semver + 消费 | C-06：编辑器样例只依赖发布包编译并运行；记录 semver、包哈希 | 样例产物 + `contracts/lanc.lock.json` 中的 man-ui 版本/哈希 | CI job `gate-e/ge01-5` | 契约快照维护人 + 编辑器评审 | 不可 waiver（Gate-E 出口条件） | ⬜ |
 | GE-01-6 | GL-08 对齐（host std 使用面） | C-14（GL-08 段）：列出 man-ui host backend 使用的语言 host std API（文件/线程/时间/进程），逐项对应语言 24 章条目；`lanc doctor --json` 0 errors | API 使用清单 + doctor JSON | CI job `gate-e/ge01-6` | 语言侧契约负责人 + UI 负责人 | 不可 waiver；若 Gate-L 对 GL-08 带 waiver，本项同步登记同一 waiver（记 §8） | ⬜ |
 
@@ -64,9 +64,9 @@
 | GE-02-2 | E1 项目/标签/搜索/LSP 接线（TUI 不是交付） | C-09：外部 harness 驱动编辑、保存、LSP 诊断、崩溃重启；ET-20-11..14 | harness 日志 + 截图（辅助）+ ET-20 证据 | CI job `gate-e/ge02-2` | 编辑器评审 | completion/definition 未支持（**GAP-21**）→ 置灰并 waiver；**不得自造分析器**（21 章 R1–R9） | ⬜ |
 | GE-02-3 | E2 诊断/补全/跳转 | C-10：`lanc --check` 一致性、`lanc fmt --check`、构建→运行闭环；ET-20-04/13/21/22/23 | 诊断 diff 报告 + 构建/运行日志 | CI job `gate-e/ge02-3` | 编辑器评审 + 契约对接人 | 补全/跳转缺 → 置灰 waiver；构建/运行/诊断位置一致不可 waiver | ⬜ |
 | GE-02-4 | E3 DAP 客户端 + 裸机运行 | C-11（Windows x64 真 `lanc dap` 会话）+ C-12（QEMU 启动/串口）；ET-20-31/32/33 | DAP 会话日志 + 串口日志 + 崩溃隔离记录 | CI job `gate-e/ge02-4`（Windows + QEMU） | 编辑器评审 + 语言契约负责人 | Linux/QEMU 源码级调试、局部变量/多帧/运行中 pause 不在 v1 → **明确 waiver**（替代证据：机器级断点/寄存器/串口）；**不得宣称已支持** | ⬜ |
-| GE-02-5 | E4 多文件/搜索/重构 | C-09（E4 段）：多文件打开/搜索/重命名演练；ET-20-35/41 | 演练日志 + 命令表 diff（23 章） | CI job `gate-e/ge02-5` | 编辑器评审 | rename/codeAction 依赖 **GAP-21** → 置灰 waiver 到 1.x（记 §8） | ⬜ |
-| GE-02-6 | E5 Man GUI（Man + man-ui）+ **E5 最小 a11y** | 前置 GE-01 全过；C-07：Man 实现的 GUI 构建并启动，UI 来自 `man-ui` 发布包；**U2 最小 a11y（role/name/键盘可达/焦点可见）用例通过；完整 U5 后置 Gate-E 后（ED-53）** | GUI 产物 + 启动日志 + 最小 a11y 报告 | CI job `gate-e/ge02-6` | 编辑器评审 + 项目负责人 | **不可 waiver**（E5 是 Gate-E 终点；最小 a11y 不可 waiver；完整 U5 后置 ED-53） | ⬜ |
-| GE-02-7 | 安装/卸载（Windows/Linux） | C-13：干净 Windows VM + Linux 容器：安装→打开→LSP 诊断→构建→运行→卸载；ET-20-40 | 安装/卸载日志 + 卸载前后快照 diff | CI job `gate-e/ge02-7` | 编辑器评审 + 项目负责人 | Windows 不可 waiver；Linux 可按 25 章 waiver 到 1.x（记 §8） | ⬜ |
+| GE-02-5 | E4 多文件/搜索/重构 | C-09（E4 段）：多文件打开/搜索/重命名演练；ET-20-35/41 | 演练日志 + 命令表 diff（23 章） | CI job `gate-e/ge02-5` | 编辑器评审 | rename/codeAction 依赖 **GAP-21** → 置灰 waiver 到 1.0 内（D103；阶段后置）（记 §8） | ⬜ |
+| GE-02-6 | E5 Man GUI（Man + man-ui）+ **E5 最小 a11y** | 前置 GE-01 全过；C-07：Man 实现的 GUI 构建并启动，UI 来自 `man-ui` 发布包；**U2 最小 a11y（role/name/键盘可达/焦点可见）用例通过；完整 U5 按 D103 纳入 1.0、排在 Gate-E 后（ED-53）** | GUI 产物 + 启动日志 + 最小 a11y 报告 | CI job `gate-e/ge02-6` | 编辑器评审 + 项目负责人 | **不可 waiver**（E5 是 Gate-E 终点；最小 a11y 不可 waiver；完整 U5 按 D103 纳入 1.0（排在 Gate-E 后） ED-53） | ⬜ |
+| GE-02-7 | 安装/卸载（Windows/Linux） | C-13：干净 Windows VM + Linux 容器：安装→打开→LSP 诊断→构建→运行→卸载；ET-20-40 | 安装/卸载日志 + 卸载前后快照 diff | CI job `gate-e/ge02-7` | 编辑器评审 + 项目负责人 | Windows 不可 waiver；Linux 可按 25 章 waiver 到 1.0 内（D103；阶段后置）（记 §8） | ⬜ |
 | GE-02-8 | **Man-only 收口检查**（E0–E5 全程） | C-14：① `src/` 全 `.man`/`.mans`（0 个其他扩展名）；② `bootstrap/` 仅 mock/probe/夹具/benchmark/tests/scripts（非产品路径），E5 终态 0 文件；③ 产品路径无 `Cargo.toml`/`package.json`/tauri/webview/electron；④ 发布包无 Rust/TS/WebView 核心；⑤ UI 只来自 `man-ui` 发布包 | 扫描输出 + 发布包 manifest + 依赖清单 | CI job `gate-e/man-only` | 编辑器评审 + 项目负责人 | **不可 waiver**（Man-only 是 Gate-E 定义；`tests/`/`scripts/` 夹具例外见 E-03） | ⬜ |
 
 ---
