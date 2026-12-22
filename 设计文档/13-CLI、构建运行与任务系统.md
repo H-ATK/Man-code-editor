@@ -623,6 +623,15 @@ exit == 2  → "内部参数错误"（编辑器/配置 bug），**不**写进用
 
 > **模板准入**：14 子命令已实现（§3.3B），**可以进模板**；模板里**不许**出现的是 `lanc test`（不存在）与 `component`/`migrate`/`toolchain`/`lancup`（不存在）。
 
+#### 8.1.1 D95 烧录/探测任务（规划，未实现；不得进入当前模板）
+
+> 用户 2026-12-22 批准；见语言 19 §4.18、26.4.3、22 ED-61。当前 14 个子命令里**没有** flash/probe；以下为 post-Gate-E 规划，未实现前不加入 §8.1 模板，避免模板出现不存在命令。
+
+- 规划命令/服务：`lanc flash` 或独立 `man-flash`（flash service；编辑器只做客户端）：`identify --probe ...`（只读识别）、`capacity --board ...`、`selftest --board ...`、`flash --board ... --image ...`、`flash --external-image ...`（高级、警告、不保证）；具体命名以 D95 落地规范为准，不预先承诺 CLI 名称。
+- 目标解析：`--board`/项目清单/profile；未知/不匹配 fail-closed；probe-first，**禁止烧测试镜像猜架构**；无硬件可编译到目录；未知架构胖包（裸机需选板卡）。
+- 任务模型：异步任务/可取消/进度/日志/失败恢复；外部二进制高级模式与警告；容量/保护检查；自检与校验；不得静默回退/自动烧录。
+- 实现落点：编辑器侧 `compat/embedded-flash/` + 标准 flash service 客户端；板卡 profile/probe/烧录算法/BSP 归嵌入式驱动/BSP 仓；不写进编辑器/UI core；不改语言核心；post-Gate-E。
+
 ### 8.2 自定义任务
 
 ```json
