@@ -23,3 +23,9 @@
 - **D94（跨仓）**：32/64 位多架构兼容的可移植 AOT（`portable-aot`/`fat-binary`/`portable-vm`）主体在语言仓 `compat/`；编辑器侧只做目标/板卡 profile 选择、输出目录/胖包展示，不写编译器后端。
 - **`embedded-flash/`（D95，本仓）**：编辑器嵌入式模式的引导式烧录助手（probe/板卡选择、只读识别、容量/保护/自检/烧录/校验/外部二进制高级模式）；**只做客户端/工作流**；板卡 profile、probe 驱动、烧录算法、BSP 放嵌入式驱动/BSP 仓；编辑器/UI core 不写厂商烧录逻辑。
 - 当前状态：`embedded-flash` = planned/未实现；post-Gate-E；细节见语言 19 §4.18、本仓 26.4.3、22 ED-61、13 §8.1.1。
+
+## D97 增补（2026-12-22 用户批准：五模式/目标能力/库使用矩阵与负例测试）
+
+- `compat/embedded-flash` 等 compat 项必须声明 `supported_modes`/`supported_targets`（仅 32/64）/`requires`；未声明默认不允许任何模式；不得成为绕过模式/目标/库限制的通道。
+- 典型负例：compat 项缺失元数据、模式不支持仍导入、嵌入使用 app-only compat、默认运行时翻译/VM 回退、D95 未识别/容量不足仍烧、8/16 → 拒绝；与 26.10 D97-N01..N24 一起验收。
+- 当前全部 planned/README 占位；D97 未落地前不得宣称“模式隔离已保证”。
