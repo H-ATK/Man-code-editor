@@ -146,7 +146,7 @@
 | Project/Structure/Problems/Build/Run/Debug/Terminal/Notifications | ✅ 照搬布局与习惯 | 核心 |
 | 快速打开/命令面板/全局搜索/Keymap | ✅ 照搬交互范式 | 默认键位尽量一致 |
 | Inspection 引擎（数百条检查） | ❌ 不照搬 | 检查来自编译器诊断/提示；不做独立 inspection 引擎 |
-| Gradle/Android 工程/AVD/Emulator/Logcat/Profiler | ❌ 不做 | 不进入 Android 生态；`.so` 只构建 |
+| Gradle/AVD/Emulator/Logcat/Profiler | ❌ 不做 | 不进入移动 App 生态 |
 | 插件市场/账号/云同步/协作 | ❌ v1 不做 | 插件协议后续；无市场 |
 | VCS 深度集成（Git 全功能） | 🟡 最小化（状态色/提交入口可后置） | 不取代命令行；EOQ |
 | 多语言支持/语言插件生态 | ❌ | Man 专用 |

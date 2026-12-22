@@ -594,7 +594,7 @@ idle ──debug.start──► initializing ──initialize resp──► laun
 | `lanc run`（子命令） | 读 `mans.toml` 构建并运行 | ✅ | 14 章 §3.2.1；无独立测试名 |
 | `lanc target list/add/remove [--file]` | 本地 target 登记 | ✅ | `list` 只有 host；交叉 target 包未做 |
 | `lanc doc [--out 目录] [--format html\|md]` | 单文件文档生成 | ✅（包级未做） | 编辑器诊断文档链接的本地来源（ED-18） |
-| `lanc --crate-type cdylib` | Android `.so` | ⬜ **选项不存在** | 14 章 §3.9.7 目标形态 |
+| `lanc --crate-type ` |  | ⬜ **选项不存在** | 14 章 §3.9.7 目标形态 |
 | `lanc test` / `#[test]` | 跑测试 | ⛔ **不存在**（无 `test` 子命令） | 编辑器测试走外部 harness（18 章）；**不得在 UI 里承诺测试运行器** |
 
 **退出码速查**：`0` 成功 / `1` 编译·链接·运行·审计·IO 失败 / `2` 用法·读不到输入·互斥参数（14 章 §4.2）；`--run` 转发程序退出码（截 u8）。
@@ -643,9 +643,7 @@ idle ──debug.start──► initializing ──initialize resp──► laun
 | Inspections | 大量检查 + 快速修复 | 诊断 + `lanc audit unsafe`；其余待 LSP | 少而准，不自造 |
 | Problems | 分组/跳转/快速修复 | 同 | 数据只来自 JSON 诊断 |
 | Build | Gradle 构建/变体 | `lanc` 任务/目标/profile | 无 Gradle；包级 `lanc build` ✅；交叉 target 包未做 |
-| Run/Debug 配置 | 丰富（Android/Java…） | target/产物/参数/QEMU | 只服务 Man 的产物形态 |
 | Debugger | Java/LLDB/JDWP | DAP 🟡（v1：Windows x64 行断点/单帧/寄存器）+ 机器级 | 局部变量/多帧/运行中 pause/Linux 无（A-10/A-11） |
-| Logcat | Android 日志 | Run/Console（stdout/stderr/串口） | 无 logcat，用进程输出 |
 | Terminal | 内置终端 | 系统 shell 面板 | 复用（ED/NG-10） |
 | Version Control | Git 集成 | 暂不做（非目标） | v1 不做；后续可选 |
 | TODO 工具窗口 | 注释扫描 | 文本级（可选） | 非语言语义 |

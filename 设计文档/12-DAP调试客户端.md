@@ -504,7 +504,6 @@ Content-Length: <N>\r\n
 | freestanding 可启动镜像 | `lanc --freestanding -o boot.elf k.man`（x86_64 默认产可启动镜像） | QEMU + gdbstub | ⬜ v1 **无 QEMU/RSP backend**（目标） |
 | 内核 ELF | `lanc --freestanding --kernel-only -o kernel.elf k.man` | QEMU + gdbstub | ⬜ 同上（目标） |
 | 显式镜像 | `lanc --boot-image -o boot.elf k.man` | 同上 | ⬜ 同上（目标） |
-| `cdylib` `.so`（Android） | `lanc build --target ... --crate-type cdylib`（⬜ 未实现） | **不调试**（没有 host 进程可跑） | 只做构建/产物检查 |
 
 | 规则 | 说明 |
 |---|---|

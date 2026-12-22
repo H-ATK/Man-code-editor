@@ -1,6 +1,6 @@
 # 13 CLI、构建运行与任务系统
 
-> 本章规定 man-ide 如何**调 `lanc`**：可执行文件解析、参数构造、Build/Run 配置模型、输出解析、退出码→Problems、Terminal、任务系统、格式化、包管理 UI、Android `.so`、版本协商与缺失提示。
+> 本章规定 man-ide 如何**调 `lanc`**：可执行文件解析、参数构造、Build/Run 配置模型、输出解析、退出码→Problems、Terminal、任务系统、格式化、包管理 UI、版本协商与缺失提示。
 > **编辑器侧全部 ⬜**（`Man编辑器开发` 只有 `AGENTS.md`）；**语言侧 CLI 已有相当一部分 ✅**，本章逐项标注并给命令依据（语言文档 14 章、18 章 §8）。
 > 事实基线（校准日 2026-12-14）：以 `status/manifest.json` + 语言文档 14 章 §3、18 章 §8 为准；`lanc` 源码 `crates/lanc/src/{main,cli,build}.rs`。**14 个子命令已实现**：`lsp`/`termcheck`/`audit`/`edit`/`pkg`/`fmt`/`env`/`doctor`/`new`/`target`/`build`/`run`/`doc`/`dap`；`--version`/`-V`/`--help`/`help` 已实现；**没有 `test`**；`--emit-ir`/`--emit-mir`/`--emit-asm`（**无 `--emit`**）；`-g`；`--overflow-checks` 按 **D70**；`--loop-vec-width` **默认 4**；未知 flag 静默忽略/`--target bogus` 被接受 = 语言侧 **GAP-16**。
 > 关键现实：`lanc` 同时有**单文件驱动**与**包级 `build/run`**（向上找 `mans.toml`，源固定 `src/main.man`，产物 `target/<name>`；**无增量** = GAP-11）；没有 `lanc test`（测试走外部 harness）。本章不手写 HEAD/测试数（本文件 2026-12-14 收口）。
@@ -9,7 +9,7 @@
 |---|---|
 | 本章编号 | 13 |
 | 状态 | 🟡 第 1 轮：CLI 事实已核对（✅/⬜ 逐项），编辑器侧 ⬜ |
-| 上游 | 源文档 §4（CLI 契约）、§2/§3（构建/目标/Android）、§7（性能）、§11.4（与 `lanc` 的关系） |
+| 上游 | 源文档 §4（CLI 契约）、§2/§3（构建/目标）、§7（性能）、§11.4（与 `lanc` 的关系） |
 | 硬约束 | HC-01（不绑编译器）、HC-02（Man）、HC-04（双平台/路径/终端）、HC-08（版本化）、HC-11（无遥测）、HC-12（无 Electron 终端替代） |
 | 语言侧依据 | 14 章 §3.1–§3.3（CLI 逐参数）、§3.6（fmt）、§3.7（pkg）、§3.9（安装/env）、18 章 §8（CLI 总表）、21 章 §2.5（诊断格式实测） |
 | 编辑器内依赖 | 04 章（子进程）、10 章（Problems）、14 章（项目模型/manifest）、15 章（平台差异）、16 章（`lanc` 检测/安装提示）、17 章（性能）、18 章（测试）、19 章（信任）、23 章（命令 ID/快捷键） |
@@ -29,7 +29,6 @@
 7. **任务系统**：模板 + 自定义任务 + 输出/退出码。
 8. **格式化**：`lanc fmt` 兜底 vs LSP formatting（⬜）。
 9. **包管理 UI**：`mans.toml`/`mans.lock` 只读展示 + `lanc pkg` 调用。
-10. **Android `.so`**：只做 target 形态构建，不生成任何 Android 工程。
 11. **版本协商与缺失提示**；`lanc env --json` 契约（✅ 已实现，10 字段）。
 12. 测试（CLI mock / 真实 `lanc` / 退出码矩阵 / 缺失场景）。
 
@@ -67,7 +66,6 @@
 | HC-08 版本化 | 能力探测（`lanc --version`/`env --json` ✅）+ 不做"版本号字符串比较"当唯一依据 | 启动日志 |
 | HC-11 无遥测 | `lanc` 与任务不联网；不自动更新 | 网络审计 |
 | HC-12 无 Electron | Terminal 用原生 PTY（06 章控件），不用 WebView 终端模拟 | 打包审计 |
-| 源文档 §3 | **Android 只产 `.so`**：不生成 Gradle/CMake/JNI/jniLibs/AAR | 产物/源码审计 |
 
 ---
 
@@ -175,11 +173,11 @@
 
 **C. 未实现/不存在的命令（编辑器不得调用）**
 
-`lanc test`（**不存在**；测试走外部 harness）、`lanc component`/`migrate`/`toolchain`/`lancup`（不存在）、`--emit`（无此参数，只有 `--emit-ir/--emit-mir/--emit-asm`）、`--crate-type`/`cdylib`（未实现）。
+`lanc test`（**不存在**；测试走外部 harness）、`lanc component`/`migrate`/`toolchain`/`lancup`（不存在）、`--emit`（无此参数，只有 `--emit-ir/--emit-mir/--emit-asm`）。
 **证据**：`main.rs` 的 14 子命令分支 + `cli::usage_text()`；语言文档 14 章 §3.2.2、18 章 §8.3。
 > **纪律**：**已实现命令不得再列入"禁用清单"**；C 表只放真正不存在/未实现的东西，且必须与语言侧 status/14 章一致。
 
-> **与 21 章台账的对应**：本章只剩这些真缺口——`lanc test` = 语言侧工具缺口（**GAP-20 邻项**；编辑器测试走外部 harness）、`--crate-type cdylib` = 语言侧工具链（GAP-10/GAP-20 邻项）、未知 flag/`--target bogus` = **GAP-16**、增量/常驻 = **GAP-11**。编辑器 21 章只做映射与降级。
+> **与 21 章台账的对应**：本章只剩这些真缺口——`lanc test` = 语言侧工具缺口（**GAP-20 邻项**；编辑器测试走外部 harness）、未知 flag/`--target bogus` = **GAP-16**、增量/常驻 = **GAP-11**。编辑器 21 章只做映射与降级。
 
 ### 3.4 退出码矩阵
 
@@ -243,8 +241,7 @@
 | `bootImage` | bool | `false` | 开关（高级） | 仅 `x86_64`；与 `emit*`/`check`/`run` 互斥 |
 | `imageBase` | string? | `null` | 文本框（`0x` 十六进制） | 仅 `kernelOnly` 时允许 |
 | `debugInfo` | bool | `false`（Debug 默认 `true`） | 开关（高级） | 与 DAP 行断点配套，传 `-g` |
-| `crateType` | enum? | `null` | 下拉（`null`/`cdylib`） | ⬜ 语言侧未实现 → 置灰（§11） |
-| `runAfter` | bool | `false`（Debug）/`true`（Run 配置） | 开关 | 裸机/`cdylib` 不可 true |
+| `runAfter` | bool | `false`（Debug）/`true`（Run 配置） | 开关 | 裸机不可 true |
 | `runArgs` | string[] | `[]` | 列表编辑 | 每项不含换行；不拼 shell |
 | `runStdin` | enum | `inherit`/`null`（不连） | 下拉 | — |
 | `cwd` | path | 项目根 | 目录选择 | 存在 |
@@ -266,9 +263,9 @@
 | `cross-executable` | 交叉 ELF | `lanc <src> -o <out> --target <triple> -O2` | ✅（宽度启发式；未知 triple 被静默接受 = GAP-16） |
 | `package-build` | 包产物 `target/<name><ext>` | `lanc build [--target T] [-O2] [--freestanding]` | ✅（向上找 `mans.toml`，源固定 `src/main.man`） |
 | `package-run` | 运行包产物 | `lanc run ...`（host only；交叉/裸机拒绝） | ✅ |
-| `android-cdylib` | `libman_<name>.so` | `lanc build --target aarch64-linux-android --crate-type cdylib …` | ⬜ **`--crate-type cdylib` 未实现**（`lanc build` 本身已存在） |
 
-**产物扩展名**：Windows host → `.exe`；Linux host → 无后缀；`*.elf`（镜像/内核）；`.so`（`cdylib`）。**注意** `--run` 不能用于镜像（裸机镜像宿主跑不了，14 章 §3.3.5）——配置校验里必须拦。包级 `lanc run` 对交叉 target/`--freestanding` 也直接拒绝。
+
+**产物扩展名**：Windows host → `.exe`；Linux host → 无后缀；`*.elf`（镜像/内核）。**注意** `--run` 不能用于镜像（裸机镜像宿主跑不了，14 章 §3.3.5）——配置校验里必须拦。包级 `lanc run` 对交叉 target/`--freestanding` 也直接拒绝。
 
 ### 4.3 profile 与溢出语义（D70；F-4 已撤销）
 
@@ -286,7 +283,6 @@
 默认：<项目根>/out/<源文件 stem><扩展名>
       host:   out/main.exe（Win） / out/main（Linux）
       image:  out/main.elf
-      so:     out/libman_<stem>.so
 自定义：用户填的路径（相对项目根解析；绝对路径允许，但必须在信任工作区内警告）
 冲突：两个配置同一输出 → 构建时串行 + 提示"输出路径相同"
 清理：`out/` 可被"清理"按钮整目录删除（需确认；不进版本控制）
@@ -377,7 +373,7 @@ spawn(argv, cwd: cfg.cwd, env: merged_env, stdout: PIPE, stderr: PIPE)
 | 不传 `--emit-*` | 构建不需要；"查看 IR/MIR"是独立动作 |
 | 不传 `--check` | Build 要真实产物；`--check` 用于诊断（§3.6） |
 | `-g` 只在需要调试信息时加 | DAP 行断点需要；Release 产物默认不加（体积/行号精度） |
-| `--run` 只在 `runAfter=true` 且 kind 可跑时加 | 镜像/`cdylib` 不能 `--run` |
+| `--run` 只在 `runAfter=true` 且 kind 可跑时加 | 镜像/`` 不能 `--run` |
 | 参数里出现换行/NUL | 直接拒绝并报"参数非法" |
 | **未知参数一律不传** | 语言侧未知 flag **静默忽略**（GAP-16）→ 编辑器白名单外的东西会被静默吞掉 |
 
@@ -765,36 +761,29 @@ exit == 2  → "内部参数错误"（编辑器/配置 bug），**不**写进用
 
 ---
 
-## 11. Android `.so`（只做 target 构建）
+## 11. （只做 target 构建）
 
 ### 11.1 边界（源文档 §3 + 决策清单，必须原样守住）
 
 | 做 | 不做 |
 |---|---|
-| 增加 target 选项（`aarch64-linux-android` 等） | ❌ 生成 Gradle 工程 |
-| 调 `lanc build --target … --crate-type cdylib` | ❌ 生成 CMake |
-| 显示 `.so` 产物与错误 | ❌ 生成 JNI glue/Kotlin/Java |
-| 提示 ABI/导出符号检查方式 | ❌ 管理 `jniLibs`/`AAR` |
+| 调 `lanc build --target … --crate-type ` | ❌ 生成 CMake |
 | — | ❌ 做 Android Studio 插件/集成 |
-| — | ❌ 承诺 Android host（编辑器只跑 Windows/Linux） |
 
-### 11.2 现状（`lanc build` 已有，`cdylib` 链仍不可达）
+### 11.2 现状（`lanc build` 已有，`` 链仍不可达）
 
 | 依赖 | 现状 | 证据 |
 |---|---|---|
 | `lanc build` 子命令 | ✅ **已实现**（包级；向上找 `mans.toml`、源固定 `src/main.man`） | 14 章 §3.2.2；`build.rs` |
-| `--crate-type cdylib` | ⬜ 未实现（`lanc build` 不接受该参数） | 14 章 §3.9.7；18 章 §8 |
+| `--crate-type ` | ⬜ 未实现（`lanc build` 不接受该参数） | 14 章 §3.9.7；18 章 §8 |
 | `-shared`/PIC/soname | ⬜ | 同上 |
 | `#[no_mangle]` | ✅ **已实现**（2026-12-12；符号名不加 `l.` 前缀） | 18 章 AT-09 |
-| `#[jni(export="...")]` | ⬜ 未实现（属性未登记；字符串参数形式本身已支持） | 18 章 AT-28 |
-| target 包（NDK sysroot） | 🟡 `lanc target add` 已实现（离线装目标包）；**交叉 target 包 / NDK sysroot 本身未交付** | 14 章 §3.8.5 |
 
-**结论**：编辑器可以先有"Android `.so` 配置项"的 **UI 骨架**，但必须标 ⬜ 且点构建时提示"语言侧尚未实现 `--crate-type cdylib`"——不许假装能出 `.so`。
+**结论**：编辑器可以先有" 配置项"的 **UI 骨架**，但必须标 ⬜ 且点构建时提示"语言侧尚未实现 `--crate-type `"——不许假装能出 `.so`。
 
 ### 11.3 目标命令形态（语言侧实现后）
 
 ```text
-lanc build --target aarch64-linux-android --crate-type cdylib -O2 -o out/libman_foo.so src/lib.man
 ```
 
 | 产出校验（编辑器只显示，不解析 ELF） | 工具 |
@@ -991,7 +980,7 @@ lanc build --target aarch64-linux-android --crate-type cdylib -O2 -o out/libman_
 | AC-13-08 | Terminal 在 Windows(ConPTY)/Linux 都能跑 `lanc --check` 与 `git status` | §7 | ⬜ |
 | AC-13-09 | 格式化：幂等、词法错拒绝、CRLF 提示、撤销一次 | §9 | ⬜ |
 | AC-13-10 | 包面板只读展示正确；`pkg lock/verify` 可调用 | §10 | ⬜ |
-| AC-13-11 | Android `.so` 配置存在但标注不可用（不产出假 `.so`） | §11 | ⬜ |
+| AC-13-11 |  配置存在但标注不可用（不产出假 `.so`） | §11 | ⬜ |
 | AC-13-12 | ET-13-* 全部全绿（不再手写条数） | §13 | ⬜ |
 | AC-13-13 | 不承诺增量编译（语言侧 GAP-11）；包级构建可用 | §5.6 | ⬜ |
 | AC-13-14 | `lanc --version` / `env --json` / `doctor` 可用时正确解析并上报 | §3.2/§12.2 | ⬜ |
@@ -1012,7 +1001,7 @@ lanc build --target aarch64-linux-android --crate-type cdylib -O2 -o out/libman_
 | 任务（§8） | ⬜ | 14 子命令可进模板；`lanc test` 不可 |
 | 格式化（§9） | 🟡 | `lanc fmt` ✅；LSP formatting ⬜（明确关闭） |
 | 包 UI（§10） | 🟡 | `pkg lock\|verify` ✅；工作区/edition ⬜ |
-| Android `.so`（§11） | ⬜ | `lanc build` 有、`--crate-type cdylib` 无（整链仍不可达） |
+| （§11） | ⬜ | `lanc build` 有、`--crate-type ` 无（整链仍不可达） |
 | 版本协商（§12） | 🟡 | `--version`/`env --json`/`doctor` ✅ 已实现；编辑器侧 ⬜ |
 
 ---

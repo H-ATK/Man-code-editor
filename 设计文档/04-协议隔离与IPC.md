@@ -78,7 +78,7 @@
 | `spawn` 可执行文件 `lanc` / `lanc lsp` / `lanc dap`（目标） | 在依赖清单里加 `l-frontend`/`l-hir`/`l-mir`/`l-types`/`l-borrow`/`l-codegen-llvm`/`lanc` 的库依赖 |
 | 通过 stdio 帧交换 JSON-RPC；通过 exit code 判成败 | 复用编译器内部类型（`TyId`/`Mir`/`Hir`）或复制其源码 |
 | 读 `lanc --check --diag-format json` 的 **stdout JSON** | 读 `--emit-ir`/`--emit-mir` 文本并从中抽信息 |
-| 调 `lanc fmt` 改文件（编辑器只当"格式化命令"） | 把编译器 crate 编成 cdylib 再 FFI 进来 |
+| 调 `lanc fmt` 改文件（编辑器只当"格式化命令"） | 把编译器 crate 静态链进编辑器/FFI 进来 |
 | 用进程退出码/信号判断崩溃 | 共享内存（`mmap`/`CreateFileMapping`/`shm_open`）传编译器结果 |
 | 与插件进程用自定协议 | 把编译器放进插件进程里"顺便"调用（同样是绑定） |
 

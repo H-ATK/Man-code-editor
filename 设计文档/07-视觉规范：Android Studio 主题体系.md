@@ -606,12 +606,10 @@ P4 遮挡态专用前景：选中 / 搜索命中 / 当前行（§3.6.4）
 
 | AS 区域/功能 | Man 编辑器区域 | 差异（必须知道） |
 |---|---|---|
-| Project 工具窗（Alt+1） | 左区 `Project`（Alt+1） | 无 Gradle/module/Android 视图；树根是 workspace（`mans.toml`）+ `.mans` 库 |
 | Structure（Alt+7） | 左区 `Structure`（Alt+7） | 数据来自 LSP `documentSymbol`（⬜ 语言侧未实现）→ 当前只有词法级大纲 |
 | Problems / Build 输出（Alt+6） | 底区 `Problems`（Alt+6） | 诊断来自 LSP；构建输出解析也进同一列表（13 章），按来源分组 |
 | Inspections（AS 在底部 + 右侧灯泡） | 右区 `Inspections`（Alt+3） | **位置不同**：编译诊断在底部 Problems、语义检查/建议在右侧 Inspections |
 | Build（AS 的 Alt+0 是 Commit） | 底区 `Build`（Alt+0） | **编号不同**（AS 无独立 Build 工具窗）；见 06 §4.2 |
-| Run（Alt+4） | 底区 `Run`（Alt+4） | 无 Android 设备选择；Run 配置由 `mans.toml` + 环境决定 |
 | Debug（Alt+5） | 底区 `Debug`（Alt+5） | 无 adb/Logcat；走 `lanc dap`（⬜ 语言侧未实现） |
 | Terminal（Alt+F12） | 底区 `Terminal`（Alt+F12） | 无 Gradle 任务补全；shell 探测见 06 §3.8.5 |
 | Notifications / Event Log | 右区 `Notifications` + toast | AS 用右下气泡 + Event Log；Man 用右侧面板（可关）+ toast（不夺焦点） |
@@ -620,7 +618,6 @@ P4 遮挡态专用前景：选中 / 搜索命中 / 当前行（§3.6.4）
 | VCS 工具窗（Alt+9） | 底区 `VCS`（Alt+9） | **⬜ 首版不做**；仅预留位置，避免以后布局挪动 |
 | Favorites（Alt+2） | 无 | 用"最近文件"（`Ctrl+E`）与书签替代 |
 | Services / Database / Profiler | 无 | 不在产品范围（01 章非目标） |
-| Gradle Sync / AVD / Layout Editor / Compose Preview | 无 | 编辑器只调 `lanc`；不生成 Android 工程 |
 
 **"像 AS"的 5 个可判定特征**（评审用）：
 
