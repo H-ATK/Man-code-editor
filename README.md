@@ -3,6 +3,8 @@
 > **📢 2026-12-19 设计文档/规划清单已迁入项目仓**：本仓设计文档在 `Man编辑器开发\设计文档\`；应用+编辑器 UI 规划在 `Man应用ui库\docs\Man应用ui库-开发规划清单.md`；驱动规划在 `驱动核心库\docs\驱动库-开发规划清单.md`；旧 Desktop 路径、`workspace/design` 镜像已失效。完整迁移表见 `Man语言开发\AGENTS.md` 顶部公告。
 Man语言编辑器
 
+> **2026-12-24 D179/D180**：当前范围 = 语言设计清单 + 编辑器开发清单（Pure 系统暂缓）；编辑器设计/清单可推进，**Gate-L 未过不写实现**；更新安装 = **先卸载旧版，再安装新版（D180）**，禁止覆盖安装；见 `设计文档/16` §3.3.5、`设计文档/24` GE-02-7/GAP-35。
+
 ## 许可证
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)

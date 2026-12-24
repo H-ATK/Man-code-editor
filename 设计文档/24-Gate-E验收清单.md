@@ -66,7 +66,7 @@
 | GE-02-4 | E3 DAP 客户端 + 裸机运行 | C-11（Windows x64 真 `lanc dap` 会话）+ C-12（QEMU 启动/串口）；ET-20-31/32/33 | DAP 会话日志 + 串口日志 + 崩溃隔离记录 | CI job `gate-e/ge02-4`（Windows + QEMU） | 编辑器评审 + 语言契约负责人 | Linux/QEMU 源码级调试、局部变量/多帧/运行中 pause 不在 v1 → **明确 waiver**（替代证据：机器级断点/寄存器/串口）；**不得宣称已支持** | ⬜ |
 | GE-02-5 | E4 多文件/搜索/重构 | C-09（E4 段）：多文件打开/搜索/重命名演练；ET-20-35/41 | 演练日志 + 命令表 diff（23 章） | CI job `gate-e/ge02-5` | 编辑器评审 | rename/codeAction 依赖 **GAP-21** → 置灰 waiver 到 1.0 内（D103；阶段后置）（记 §8） | ⬜ |
 | GE-02-6 | E5 Man GUI（Man + man-ui）+ **E5 最小 a11y** | 前置 GE-01 全过；C-07：Man 实现的 GUI 构建并启动，UI 来自 `man-ui` 发布包；**U2 最小 a11y（role/name/键盘可达/焦点可见）用例通过；完整 U5 按 D103 纳入 1.0、排在 Gate-E 后（ED-53）** | GUI 产物 + 启动日志 + 最小 a11y 报告 | CI job `gate-e/ge02-6` | 编辑器评审 + 项目负责人 | **不可 waiver**（E5 是 Gate-E 终点；最小 a11y 不可 waiver；完整 U5 按 D103 纳入 1.0（排在 Gate-E 后） ED-53） | ⬜ |
-| GE-02-7 | 安装/卸载（Windows/Linux） | C-13：干净 Windows VM + Linux 容器：安装→打开→LSP 诊断→构建→运行→卸载；ET-20-40 | 安装/卸载日志 + 卸载前后快照 diff | CI job `gate-e/ge02-7` | 编辑器评审 + 项目负责人 | Windows 不可 waiver；Linux 可按 25 章 waiver 到 1.0 内（D103；阶段后置）（记 §8） | ⬜ |
+| GE-02-7 | 安装/卸载/更新（Windows/Linux） | C-13：干净 Windows VM + Linux 容器：安装→打开→LSP 诊断→构建→运行→卸载；**更新：装旧版→装新版（先卸载旧版→安装新版；禁止覆盖安装；无旧文件/旧注册/旧关联残留；用户工程/配置保留；旧卸载失败中止）**；ET-20-40 | 安装/卸载/更新日志 + 卸载/更新前后快照 diff | CI job `gate-e/ge02-7`（含 D180 更新场景） | 编辑器评审 + 项目负责人 | Windows 不可 waiver；Linux 可按 25 章 waiver 到 1.0 内（D103；阶段后置）（记 §8）；**D180 先卸载后安装不可 waiver** | ⬜ |
 | GE-02-8 | **Man-only 收口检查**（E0–E5 全程） | C-14：① `src/` 全 `.man`/`.mans`（0 个其他扩展名）；② `bootstrap/` 仅 mock/probe/夹具/benchmark/tests/scripts（非产品路径），E5 终态 0 文件；③ 产品路径无 `Cargo.toml`/`package.json`/tauri/webview/electron；④ 发布包无 Rust/TS/WebView 核心；⑤ UI 只来自 `man-ui` 发布包 | 扫描输出 + 发布包 manifest + 依赖清单 | CI job `gate-e/man-only` | 编辑器评审 + 项目负责人 | **不可 waiver**（Man-only 是 Gate-E 定义；`tests/`/`scripts/` 夹具例外见 E-03） | ⬜ |
 
 ---
@@ -195,6 +195,7 @@ qemu-system-x86_64 -kernel dist\out\e3\boot.elf -serial file:dist\out\e3\serial.
 powershell -NoProfile -ExecutionPolicy Bypass -File dist\windows\install.ps1
 sh dist/linux/install.sh
 # 安装→打开→LSP 诊断→构建→运行→卸载；卸载后快照与安装前逐项一致
+# D180 更新：安装旧版→安装新版（先卸载旧版→安装新版；禁止覆盖安装；旧文件/旧注册/旧关联清空；用户工程/配置保留）
 
 # C-14 Man-only 扫描（GE-01-6 / GE-02-8）
 Get-ChildItem src -Recurse -File | Where-Object { $_.Extension -notin '.man','.mans' }
