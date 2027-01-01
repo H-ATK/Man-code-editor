@@ -492,7 +492,7 @@ loop {
 | 24 | 折叠范围 | `textDocument/foldingRange` | ⬜ | 无 | 按缩进算（08 章） |
 | 25 | 高亮同名符号 | `textDocument/documentHighlight` | ⬜ | 无 | 编辑器按词做（08 章） |
 
-> **缺失能力的权威登记**：completion / definition / references / rename / semanticTokens / codeAction / documentSymbol（含 `workspace/symbol`）= 语言侧 **GAP-21**（语言文档 22 章，Gate-E 前置、可 waiver）；`didSave`/`didClose`/`didChangeWatchedFiles`/`workspace/configuration` 等工程上下文项同样归 **GAP-21**。表格中 ⬜ 行均属 GAP-21，除非另注。**hover/inlay hint 已落地 ✅**，不再列为缺口。
+> **缺失能力的权威登记**：completion / definition / references / rename / semanticTokens / codeAction / documentSymbol（含 `workspace/symbol`）= 语言侧 **GAP-21**（语言文档 22 章）；**D500/A5：GAP-21/GAP-22 为 Gate-E 入口硬条件，必须关闭、不可 waiver**；`didSave`/`didClose`/`didChangeWatchedFiles`/`workspace/configuration` 等工程上下文项同样归 **GAP-21**；**GAP-11 仅 E0–E1 限时 waiver（全量同步仍达性能门），E2 前必须关闭**。表格中 ⬜ 行均属 GAP-21，除非另注。**hover/inlay hint 已落地 ✅**，不再列为缺口。
 
 ### 6.2 现状总结（一句话版）
 
@@ -1323,4 +1323,3 @@ id=31 的响应到达   → 查表发现已取消/已被替代 → 丢弃（不�
 ---
 
 > **本章一句话**：语言侧现在给了"诊断 + hover/inlay hint"（完成/跳转/语义高亮仍缺 = GAP-21），编辑器必须**把"有"用到位、把"没有"标清楚**——任何"编辑器自己推断类型/自己判未使用"的捷径都违反 HC-06/HC-07。
-

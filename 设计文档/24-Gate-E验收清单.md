@@ -1,7 +1,7 @@
 # 24 Gate-E 验收清单（编辑器环出口）
 > **2026-12-19 UI 库拆分（用户决定；优先于本目录旧 UI 表述）**：编辑器消费**应用开发 UI 库** `Man-ui-application`（本地 `Man应用ui库`）；**系统 UI 库** `Man-ui-pure-system`（本地 `pure系统ui库`）归 Pure/系统侧，编辑器不消费、不写。旧文 `man-ui`、`Man应用ui库` 在编辑器语境均指应用 UI 库；旧“Pure 系统 UI 复用同一 core”作废（系统 UI 另仓；是否共享底层 core 另定）。
 > **2026-12-19 项目中心与五模式（ED-48，必做）**：26 章五模式（ISO/应用/嵌入式/驱动/库）**设计范围**均必做，不是可选；**首期页面按 D326/D497 为 EMB/DRV/LIB+项目中心，ISO/APP 暂缓、设计保留**；**Gate-E 判定仍按本清单 GE-01..04/E0–E5，不把 ISO/嵌入式/驱动/应用原生提前纳入 Gate-E**；模式就绪门 DM-*（含 DM-DRV）按 26 章分阶段；Gate-E 通过 ≠ 五模式完成；不得伪造可用或标可选。
-> **2027-01-01 D497（编辑）**：各路径编辑器页面**独立设计/重写**（不是统一界面）；**函数定位条（27 章；MU-REQ-23/24）每个编辑器页面必备**；模式外功能必须不存在。首期页面按 D326（EMB/DRV/LIB + 项目中心；ISO/APP 暂缓、设计保留）；Gate-E 与首期三模式的关系在 Gate-E 前明确。
+> **2027-01-01 D497/D500（用户）**：各路径编辑器页面**独立设计/重写**（不是统一界面）；**函数定位条（27 章；MU-REQ-23/24）每个编辑器页面必备**；模式外功能必须不存在。**D500 两级验收已定**：**Gate-E = 编辑器核心 + 项目中心 + EMB/DRV/LIB 页面级交付**（独立页面、定位条、功能隔离、基础编辑/导航/诊断；不把依赖未就绪的 BSP/驱动库硬塞进 Gate-E）；**DM-EMB/DM-DRV 的完整运行/调试/打包验收在依赖就绪后（Gate-E 后）进行，不阻塞 Gate-E**；**ISO/APP 首期不在向导/项目中心展示入口**（设计保留、恢复后启用）；**D95 可选 post-Gate-E，不计入首期/DM-EMB 核心验收**。本项已按 D500 定稿，不再列为开放项。
 
 > 状态（校准日 **2026-12-14**）：**Gate-L 未过**（`..\Man语言开发\status\manifest.json` 的 `gates.gate_l` 当前为 `NOT_PASSED`）→ 本清单**全部 ⬜**，任何项不得提前标 ✅。本文件只定义验收，不写代码、不自证。
 > 上级：`20-路线图与里程碑E0-E5.md`（E0–E5 里程碑与 ET-20 编号）、`C:\Users\20823\Desktop\Man语言开发\规划清单\Man三环Gate清单.md`（GE-01..GE-04）；语言侧对齐语言 `17` 章 GL-01..GL-11、`22` 章 GAP-01..GAP-27、`23/24` 章（并发/平台契约）。与 `18`（测试）、`19`（安全/信任）、`20`（路线）**同批校准**。
@@ -19,7 +19,7 @@
 | E-02 | 语言 CLI/LSP/DAP 版本锁定 | C-02：`scripts\gen-editor-contracts.ps1 -Check` 校验 `contracts/lanc.lock.json`（lanc version/commit/sha256、`env --json.schema`、LSP capabilities 哈希、DAP adapterID）；用锁定二进制跑 `lanc --version`、`lanc env --json` | `contracts/lanc.lock.json` + 契约快照 | CI job `gate-e/entry`：锁定 sha256 与 lock 一致 | 契约快照维护人 | 不可 waiver（版本不锁定 = 结果不可复现） | ⬜ |
 | E-03 | `bootstrap/` 无产品代码（E0–E4 允许 mock/probe/夹具/benchmark；E5 终态为空） | C-03：列 `bootstrap/` 全部文件；E0–E4 只允许 `bootstrap\tests\`、`bootstrap\scripts\`、`bootstrap\mocks\`、`bootstrap\probes\`、`bootstrap\fixtures\`、`bootstrap\bench\`；**产品路径（UI/文本/索引/协议客户端）一律禁止**；E5 终态输出 0 行（测试夹具迁根 `tests/`） | 目录树快照 + 命令输出 | CI job `gate-e/entry`：越界文件数 = 0 | 编辑器评审 | 不可 waiver（入口定义；`src/` 不得有产品代码） | ⬜ |
 | E-04 | 契约快照 CI 绿 | C-04：`gen-editor-contracts.ps1 -Check` 后 `git diff --exit-code -- contracts/` 为 0；无 `lanc`/LSP/DAP 的环境对应段必须 `unavailable` 且 job 失败 | `contracts/editor-contracts.json` + diff 空日志 | CI job `gate-e/contracts` | 契约快照维护人 | 不可 waiver（**手写快照禁止**） | ⬜ |
-| E-05 | 语言侧缺口 GAP-11/GAP-21 已关闭或已登记 waiver（20 章入口口径） | C-01 附带读语言 `22` 章 GAP-11/GAP-21 状态；或 §8 有 `W-##` 覆盖：GAP-11（增量/常驻 LSP）、GAP-21（LSP 工程上下文/语言智能）关闭 | 语言 22 章状态摘录 + §8 waiver 记录 | CI job `gate-e/entry`：状态摘录存在且与 22 章一致 | 语言侧契约负责人 | 可 waiver：功能面按 waiver 置灰（E1-b/E4），**不得**把未支持能力当通过 | ⬜ |
+| E-05 | 语言侧缺口 **GAP-21/GAP-22 已关闭（入口硬条件）；GAP-11 按 D500 限时 waiver** | C-01 附带读语言 `22` 章状态：**GAP-21（LSP 工程上下文/语言智能）、GAP-22（工程模型）必须关闭**，**不可 waiver**；**GAP-11（增量/常驻 LSP）仅允许 E0–E1 限时 waiver**：须证明全量同步路径仍达性能门（诊断 p95 <200ms/相关 EP），登记 `W-##` 且到期条件=**E2 前必须关闭**；E2 起 GAP-11 未关闭即失败；不得把未支持/未达标当通过 | 语言 22 章状态摘录 + §8 waiver 记录（含 GAP-11 到期条件） | CI job `gate-e/entry`：状态摘录存在且与 22 章一致；GAP-21/22 无 waiver；GAP-11 若 waiver 必须到期 ≤ E2 前 | 语言侧契约负责人 | **GAP-21/GAP-22 不可 waiver**；GAP-11 仅 E0–E1 限时 waiver，E2 前必须关闭；无其他 GAP-11 入口豁免 | ⬜ |
 | E-06 | 入口总签核 | 复核 E-01..E-05 证据（§7 格式）；并核对三环清单**共同门 COMMON-01**（开源 LICENSE、不圈钱/不锁定、可复现、无遥测、实际使用/诚实状态） | 签核记录 + COMMON-01 证据 | 上述 job 全绿 | 语言侧契约负责人 + 项目负责人 | 不可 waiver | ⬜ |
 
 > **顺序注（2026-12-19 审查；Gate-E 定义/GE-01..04 不变）**：Gate-E 内顺序 **U0→U1→U2→E0**；E0 起跑线 = Gate-L + U0–U2 + **E0 所需 P0 MU-REQ** + GL-08；U2 必须包含编辑器 P0 MU-REQ（`Man应用ui库\docs\editor-ui-requirements.md`）；E1/E3/E5 所需 P1/P2 MU-REQ 在 Gate-E 内补齐；**驱动库/嵌入式 UI/Pure/ISO B0 不属 Gate-E，Gate-E 前不写实现**；**E5 完整无障碍依赖 U5/U3（Gate-S 后），与 Gate-E 仅 U0–U2 冲突：已确认（2026-12-19 用户“按你的建议来”，ED-53）Gate-E E5 只验 U2 最小 a11y（role/name/键盘可达/焦点可见）；完整 U5 按 D103 纳入 1.0、排在 Gate-E 后，不作为 Gate-E 前置；见 06 §4.3/EOQ-06-05**；U5/系统 UI 不在 Gate-E。
@@ -34,13 +34,13 @@
 | GE-01 | **GL-08**（平台契约/host std）+ GL-02（L8 容器） | U1/U2 host backend 消费 host std；core portable/no_std | GE-01-1..6 + C-05/C-06/C-07/C-14 |
 | GE-02 | GL-02/GL-03/GL-04（L8/L9/L9.5 可用）、GL-05（手册/工具状态可查） | E0–E5 全 Man 依赖这些语言能力；入口已要求 GL 全过 | GE-02-1..8 + C-08..C-14 |
 | GE-03 | **GL-01**（1.0 门与质量）+ **GL-07**（契约生成） | ET-20 证据质量 + 契约快照/发布门 | GE-03-1..6 + C-15..C-19 |
-| GE-04 | **GL-06**（dogfood） | R2 编辑 R3 即编辑器侧 dogfood；与语言 dogfood 互补 | GE-04-1..5 + C-20/C-21 |
+| GE-04 | **GL-06**（dogfood） | **D500：库项目 dogfood**（LIB 模式打开/编辑/诊断/构建/库测试/文档）；R3 内核/QEMU/panic/串口/裸机 DAP 移出 Gate-E，随 ISO 恢复验收 | GE-04-1..5 + C-20/C-21 |
 
 ---
 
 ## 1. GE-01 应用+编辑器 UI 库 U0–U2（对齐语言 GL-08）
 
-> **2026-12-19 顺序审查（编辑器 UI 合并）**：U0–U2 = 应用+编辑器 UI；**U2 必须含 E0 所需 P0 MU-REQ**（Dock/Split/TabStrip/Tree/Table/CodeEditor/Menu/Dialog/Toast/Tooltip/Scrollbar/StatusBar/Theme/Icon/Text/IME/Clipboard/DnD/A11y 的 P0 项）；P1/P2 MU-REQ 随 E1/E3/E5 在 Gate-E 内补齐；需求单一来源 `Man应用ui库\docs\editor-ui-requirements.md`；E5 完整 a11y 与 U5/U3 的顺序冲突已确认（ED-53）：Gate-E E5 只验 U2 最小 a11y，完整 U5 按 D103 纳入 1.0、排在 Gate-E 后；见 §0.1/06 §4.3；GE-01 不因编辑器 UI 合并而放宽 U0–U2 的验收。
+> **2026-12-19 顺序审查（编辑器 UI 合并；D495/D496 收窄）**：U0–U2 = **编辑器所需 `Man应用ui库` 子集**（D495/D496；纯应用 UI/非编辑器能力/U5 后置，设计保留）；**U2 必须含 E0 所需 P0 MU-REQ + 定位条 MU-REQ-23/24**（Dock/Split/TabStrip/Tree/Table/CodeEditor/Menu/Dialog/Toast/Tooltip/Scrollbar/StatusBar/Theme/Icon/Text/IME/Clipboard/DnD/A11y、函数定位条的 P0 项）；P1/P2 MU-REQ 随 E1/E3/E5 在 Gate-E 内补齐；需求单一来源 `Man应用ui库\docs\editor-ui-requirements.md`；E5 完整 a11y 与 U5/U3 的顺序冲突已确认（ED-53）：Gate-E E5 只验 U2 最小 a11y，完整 U5 按 D103 纳入 1.0、排在 Gate-E 后；见 §0.1/06 §4.3；GE-01 不因编辑器 UI 合并而放宽编辑器所需 U0–U2 的验收。
 
 > 前置：E-01 已含 **GL-08（平台契约/host std）**；`man-ui` core 必须 **portable/no_std**，**最终 UI 必须 Man**（Rust/TS 只允许一次性 prototype，不进 UI 核心或发布包）。
 
@@ -62,15 +62,15 @@
 | # | 判定 | 命令/API | 产物 | CI 证据 | 签核人 | 降级/waiver 规则 | 状态 |
 |---|---|---|---|---|---|---|---|
 | GE-02-1 | E0 协议壳/文件树/命令（全 Man） | C-08：`lanc build src\main.man` 成功；headless 下真实 spawn `lanc --check --diag-format json` 与 `lanc lsp`；ET-20-01..06/11/12 有证据 | 可执行文件 + headless 日志 + ET-20 证据索引 | CI job `gate-e/ge02-1`（Windows） | 编辑器评审 + 契约对接人 | ET-20-01/02/03 性能目标可 waiver（按语言 GAP-13 方法学，记 §8）；协议壳不可 waiver | ⬜ |
-| GE-02-2 | E1 项目/标签/搜索/LSP 接线（TUI 不是交付） | C-09：外部 harness 驱动编辑、保存、LSP 诊断、崩溃重启；ET-20-11..14 | harness 日志 + 截图（辅助）+ ET-20 证据 | CI job `gate-e/ge02-2` | 编辑器评审 | completion/definition 未支持（**GAP-21**）→ 置灰并 waiver；**不得自造分析器**（21 章 R1–R9） | ⬜ |
-| GE-02-3 | E2 诊断/补全/跳转 | C-10：`lanc --check` 一致性、`lanc fmt --check`、构建→运行闭环；ET-20-04/13/21/22/23 | 诊断 diff 报告 + 构建/运行日志 | CI job `gate-e/ge02-3` | 编辑器评审 + 契约对接人 | 补全/跳转缺 → 置灰 waiver；构建/运行/诊断位置一致不可 waiver | ⬜ |
-| GE-02-4 | E3 DAP 客户端 + 裸机运行 | C-11（Windows x64 真 `lanc dap` 会话）+ C-12（QEMU 启动/串口）；ET-20-31/32/33 | DAP 会话日志 + 串口日志 + 崩溃隔离记录 | CI job `gate-e/ge02-4`（Windows + QEMU） | 编辑器评审 + 语言契约负责人 | Linux/QEMU 源码级调试、局部变量/多帧/运行中 pause 不在 v1 → **明确 waiver**（替代证据：机器级断点/寄存器/串口）；**不得宣称已支持** | ⬜ |
-| GE-02-5 | E4 多文件/搜索/重构 | C-09（E4 段）：多文件打开/搜索/重命名演练；ET-20-35/41 | 演练日志 + 命令表 diff（23 章） | CI job `gate-e/ge02-5` | 编辑器评审 | rename/codeAction 依赖 **GAP-21** → 置灰 waiver 到 1.0 内（D103；阶段后置）（记 §8） | ⬜ |
+| GE-02-2 | E1 项目/标签/搜索/LSP 接线（TUI 不是交付） | C-09：外部 harness 驱动编辑、保存、LSP 诊断、崩溃重启；ET-20-11..14 | harness 日志 + 截图（辅助）+ ET-20 证据 | CI job `gate-e/ge02-2` | 编辑器评审 | **GAP-21 已按 E-05 入口硬条件关闭**；运行期能力探测缺失时按允许能力置灰+说明（能力缺口，非入口 waiver）；**不得自造分析器**（21 章 R1–R9） | ⬜ |
+| GE-02-3 | E2 诊断/补全/跳转 | C-10：`lanc --check` 一致性、`lanc fmt --check`、构建→运行闭环；ET-20-04/13/21/22/23 | 诊断 diff 报告 + 构建/运行日志 | CI job `gate-e/ge02-3` | 编辑器评审 + 契约对接人 | 补全/跳转按 E-05 已关闭的 GAP-21 验收；运行期缺能力置灰+说明，**不得用入口 waiver 代替**；构建/运行/诊断位置一致不可 waiver | ⬜ |
+| GE-02-4 | E3 DAP 客户端（Windows x64 host） | C-11（Windows x64 真 `lanc dap` 会话）；ET-20-31/33 | DAP 会话日志 + 崩溃隔离记录 | CI job `gate-e/ge02-4`（Windows） | 编辑器评审 + 语言契约负责人 | Linux/变量/多帧/运行中 pause 不在 v1 → **明确 waiver/能力缺口**；**裸机 DAP/QEMU/串口/panic 已按 D500 移出 Gate-E，随 ISO 恢复验收（不阻塞 Gate-E）**；不得宣称已支持 | ⬜ |
+| GE-02-5 | E4 多文件/搜索/重构 | C-09（E4 段）：多文件打开/搜索/重命名演练；ET-20-35/41 | 演练日志 + 命令表 diff（23 章） | CI job `gate-e/ge02-5` | 编辑器评审 | GAP-21 已按 E-05 入口硬条件关闭；运行期缺能力置灰+说明，不得用入口 waiver 代替 | ⬜ |
 | GE-02-6 | E5 Man GUI（Man + man-ui）+ **E5 最小 a11y** | 前置 GE-01 全过；C-07：Man 实现的 GUI 构建并启动，UI 来自 `man-ui` 发布包；**U2 最小 a11y（role/name/键盘可达/焦点可见）用例通过；完整 U5 按 D103 纳入 1.0、排在 Gate-E 后（ED-53）** | GUI 产物 + 启动日志 + 最小 a11y 报告 | CI job `gate-e/ge02-6` | 编辑器评审 + 项目负责人 | **不可 waiver**（E5 是 Gate-E 终点；最小 a11y 不可 waiver；完整 U5 按 D103 纳入 1.0（排在 Gate-E 后） ED-53） | ⬜ |
 | GE-02-7 | 安装/卸载/更新（Windows/Linux） | C-13：干净 Windows VM + Linux 容器：安装→打开→LSP 诊断→构建→运行→卸载；**更新：装旧版→装新版（先卸载旧版→安装新版；禁止覆盖安装；无旧文件/旧注册/旧关联残留；用户工程/配置保留；旧卸载失败中止）**；ET-20-40 | 安装/卸载/更新日志 + 卸载/更新前后快照 diff | CI job `gate-e/ge02-7`（含 D180 更新场景） | 编辑器评审 + 项目负责人 | Windows 不可 waiver；Linux 可按 25 章 waiver 到 1.0 内（D103；阶段后置）（记 §8）；**D180 先卸载后安装不可 waiver** | ⬜ |
 | GE-02-8 | **Man-only 收口检查**（E0–E5 全程） | C-14：① `src/` 全 `.man`/`.mans`（0 个其他扩展名）；② `bootstrap/` 仅 mock/probe/夹具/benchmark/tests/scripts（非产品路径），E5 终态 0 文件；③ 产品路径无 `Cargo.toml`/`package.json`/tauri/webview/electron；④ 发布包无 Rust/TS/WebView 核心；⑤ UI 只来自 `man-ui` 发布包 | 扫描输出 + 发布包 manifest + 依赖清单 | CI job `gate-e/man-only` | 编辑器评审 + 项目负责人 | **不可 waiver**（Man-only 是 Gate-E 定义；`tests/`/`scripts/` 夹具例外见 E-03） | ⬜ |
 
-> **2027-01-01 D497 增补（GE-02 编辑器页面验收）**：首期模式编辑页面（EMB/DRV/LIB）与项目中心必须验收：① 页面**独立设计/实现**（非统一界面 + 隐藏/禁用）；② **函数定位条**（27 章；MU-REQ-23/24）每个首期模式页面必备（外加入恢复后的 ISO/APP）；③ 模式外功能**不存在**（无入口/命令/菜单/快捷键/任务模板；不是置灰/隐藏）；④ 模式内允许但未实现能力置灰+原因。验收证据随 GE-02 提交（页面/版本/命令/截图/日志）；不改变 GE-01..04 定义与现有 E0–E5 编号；D326 首期三模与 E0–E5/DM-* 的时点按 Gate-E 前裁决（U-1）。
+> **2027-01-01 D497/D500 增补（GE-02 编辑器页面验收）**：首期模式编辑页面（EMB/DRV/LIB）与项目中心必须验收：① 页面**独立设计/实现**（非统一界面 + 隐藏/禁用）；② **函数定位条**（27 章；MU-REQ-23/24）每个首期模式页面必备（外加入恢复后的 ISO/APP）；③ 模式外功能**不存在**（无入口/命令/菜单/快捷键/任务模板；不是置灰/隐藏）；④ 模式内允许但未实现能力置灰+原因。**D500 两级验收**：**Gate-E 只验“编辑器核心 + 项目中心 + EMB/DRV/LIB 页面级交付”**（独立页面、定位条、功能隔离、基础编辑/导航/诊断）；不把依赖未就绪的 BSP/驱动库硬塞进 Gate-E；**DM-EMB/DM-DRV 完整运行/调试/打包验收在 Gate-E 后依赖就绪时进行，不阻塞 Gate-E**；ISO/APP 首期不在向导/项目中心展示入口；D95 可选 post-Gate-E，不计入首期/DM-EMB 核心验收。验收证据随 GE-02 提交（页面/版本/命令/截图/日志）；不新增 Gate、不改 GE-01..04 定义与 E0–E5 编号；不伪造证据。
 
 ---
 
@@ -89,17 +89,31 @@
 
 ---
 
-## 4. GE-04 R2 编辑 R3 + 裸机调试闭环
+## 4. GE-04 库项目 dogfood（D500；Gate-E）
 
-> 三环清单 GE-04 = 用 R2 编辑器开发 R3 第一个内核模块。**“写最小 Man 服务/应用并在 Pure 上运行”属 Gate-S（GS-05），不在 Gate-E 判定**。
+> **2027-01-01 D500（用户批准）**：GE-04 从“R2 编辑 R3 + 裸机调试闭环”改为**库项目 dogfood**：用 Gate-E 专用库工程或 `dogfood/editor-core` 等价库工程，在 **LIB 模式**打开/编辑/诊断/构建/库测试/文档；按现有 harness，不造假（无 `lanc test`，不虚构测试命令）。**R3 内核/QEMU/panic/串口/裸机 DAP 移出 Gate-E，随 ISO 模式恢复时验收（ISO-revival），不阻塞 Gate-E**；原 R3 相关证据保留为历史/ISO-revival（见 §4.1），不删除、不改写历史。**“写最小 Man 服务/应用并在 Pure 上运行”仍属 Gate-S（GS-05），不在 Gate-E 判定。**
 
 | # | 判定 | 命令/API | 产物 | CI 证据 | 签核人 | 降级/waiver 规则 | 状态 |
 |---|---|---|---|---|---|---|---|
-| GE-04-1 | R2 编辑器打开 R3 内核工程 | C-20：Man 编辑器（E2 起可用版本）打开 `Pure系统开发` 内核工程；编辑并保存；`lanc build --target x86_64-unknown-none` 成功 | 操作录屏/截图（辅助）+ 构建日志 + 文件 diff | CI job `gate-e/ge04-1`（E2E） | 编辑器评审 + 系统侧负责人 | R3 首个模块未就绪 → 用 R3 最小 boot 工程替代并 waiver（记 §8）；**不得降级为“能打开文件”** | ⬜ |
-| GE-04-2 | 编辑→构建→QEMU 启动 | C-12：构建 freestanding 镜像并 QEMU 启动，串口出现预期标记 | 串口日志（含标记）+ 镜像 sha256 | CI job `gate-e/ge04-2`（QEMU） | 编辑器评审 + 系统侧负责人 | 真机可 waiver；QEMU 启动不可 waiver | ⬜ |
-| GE-04-3 | DAP 行断点/单步/寄存器（对 R3 工程） | C-21：Windows x64 真 `lanc dap` 会话；freestanding 无源码级 DAP 时用机器级证据 | DAP 会话日志 + 断点命中记录 | CI job `gate-e/ge04-3` | 编辑器评审 + 语言契约负责人 | freestanding/QEMU 源码级调试当前无能力（语言缺口 G-03）→ **明确 waiver**，替代证据 = QEMU monitor 断点/RIP/寄存器 + 串口；**不得宣称源码级断点** | ⬜ |
-| GE-04-4 | 串口/panic 帧面板 | C-12：QEMU 串口输出在编辑器面板可见；panic/异常帧按语言 11/12 章格式展示 | 面板截图 + 捕获文本日志 | CI job `gate-e/ge04-4` | 编辑器评审 | 不可 waiver（25 章 M3 最小堡垒） | ⬜ |
-| GE-04-5 | 记录语言/驱动/调试缺口 | 逐条记录本次闭环暴露的缺口（含复现命令），回写 22 章/本章 §8 | `docs/gate-e/gap-report-<date>.md` + 22 章 diff | CI job `gate-e/ge04-5`（文档检查） | 编辑器评审 + 项目负责人 | 不可 waiver | ⬜ |
+| GE-04-1 | LIB 模式打开/编辑/诊断库项目 dogfood | C-20：Man 编辑器（E2 起可用版本）以 LIB 模式打开 Gate-E 专用库工程或 `dogfood/editor-core` 等价库工程；编辑并保存；`lanc build` 成功；Problems 对库代码给出诊断并可跳转；库页面含定位条且无运行应用/ISO/驱动入口 | 操作录屏/截图（辅助）+ 构建日志 + 诊断/文件 diff + 页面/命令清单 | CI job `gate-e/ge04-1`（E2E） | 编辑器评审 + 语言契约负责人 | 专用库工程不可用 → 用 `dogfood/editor-core` 等价库工程并记录；**不得降级为“能打开文件”**；不得用宿主应用工程/内核工程冒充库 dogfood | ⬜ |
+| GE-04-2 | LIB 库测试 + 文档 | C-21：按现有外部 harness 运行库测试（无 `lanc test`，不得虚构）；`lanc doc` 生成库文档；记录实际命令/退出码/输出 | harness 日志 + 库测试结果 + 文档产物 + 命令清单 | CI job `gate-e/ge04-2` | 编辑器评审 + 语言契约负责人 | 若库测试 harness 暂不可用 → 以现有可运行测试路径替代并登记缺口/waiver；**不得把“跑通样例/文档生成”当库测试通过** | ⬜ |
+| GE-04-3 | LIB 页面级验收（独立页面/定位条/功能隔离） | 按 GE-02 页面级验收（D497/D500）：LIB 页面含函数定位条（27 章；MU-REQ-23/24）；不出现可执行/运行应用/应用调试/ISO 打包/固件/驱动库生成；页面/命令/菜单/任务模板负例 0 命中 | 页面截图（辅助）+ 页面树/命令/任务/快捷键 diff + 定位条证据 | CI job `gate-e/ge04-3` | 编辑器评审 | 定位条/功能隔离按 D497/D500 为 Gate-E 页面级硬要求；不得用统一页面/隐藏禁用冒充；未满足即不通过 | ⬜ |
+| GE-04-4 | 库 dogfood 闭环与诊断一致性 | C-20/C-21：编辑→诊断→构建→库测试/文档闭环；诊断与 `lanc --check --diag-format json` 位置一致；定位条/多标签/实时刷新按 27 章验收 | 闭环日志 + 诊断 diff + 定位条验收记录 | CI job `gate-e/ge04-4` | 编辑器评审 + 语言契约负责人 | 诊断位置不一致不可 waiver；库测试/文档按 GE-04-2 的实际能力记录，不伪造 | ⬜ |
+| GE-04-5 | 记录库 dogfood 暴露的缺口 | 逐条记录本次闭环暴露的语言/驱动/调试/UI/定位条缺口（含复现命令），回写 22 章/本章 §8 | `docs/gate-e/gap-report-<date>.md` + 22 章 diff | CI job `gate-e/ge04-5`（文档检查） | 编辑器评审 + 项目负责人 | 不可 waiver | ⬜ |
+
+### 4.1 历史/ISO-revival：原 R3 内核/QEMU/panic/串口/裸机 DAP（**不属 Gate-E 判定；保留证据**）
+
+> 以下为旧 GE-04 的 R3 条款原文摘录，2027-01-01 D500 后**移出 Gate-E**，保留为历史与 **ISO-revival（ISO 模式恢复时）**验收依据；原证据/命令/CI 记录不删除。Gate-E 不以本节任何一项判定；不得把本节旧 R3 结果当 Gate-E 通过证据。
+
+| 原编号 | 原判定（历史/ISO-revival） | 原命令/证据 | 原阶段/备注 |
+|---|---|---|---|
+| 原 GE-04-1 | R2 编辑器打开 R3 内核工程；编辑并保存；`lanc build --target x86_64-unknown-none` 成功 | C-20（旧）；CI `gate-e/ge04-1`（旧） | **移出 Gate-E**；随 ISO 模式恢复验收；旧 R3 证据保留 |
+| 原 GE-04-2 | 编辑→构建→QEMU 启动；串口出现预期标记 | C-12（旧 QEMU）；CI `gate-e/ge04-2`（旧） | **移出 Gate-E**；ISO-revival；原 QEMU/串口证据保留 |
+| 原 GE-04-3 | DAP 行断点/单步/寄存器（对 R3 工程）；freestanding 用机器级证据 | C-21（旧）；CI `gate-e/ge04-3`（旧） | **移出 Gate-E**；裸机 DAP/ISO-revival；保留旧 waiver 说明（不宣称源码级） |
+| 原 GE-04-4 | 串口/panic 帧面板 | C-12（旧）；CI `gate-e/ge04-4`（旧） | **移出 Gate-E**；ISO-revival；原证据保留 |
+| 原 GE-04-5 | 记录语言/驱动/调试缺口（原 R3 闭环） | 旧 gap-report/CI `gate-e/ge04-5`（旧） | **历史/ISO-revival 保留**；新 GE-04-5 改记库 dogfood 缺口，旧记录不删除 |
+
+> 历史口径：GE-04 原对齐 GL-06“R2 编辑 R3”，旧证据与 waiver 记录保留在历史台账/CI；D500 后 Gate-E 的 GL-06 对齐改为“库项目 dogfood”。本节只作 ISO-revival 输入，不改变 D500 的两级验收。
 
 ---
 
@@ -190,7 +204,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests\gate-e\run-e2.ps1
 # C-11 E3 DAP（仅 Windows x64）
 powershell -NoProfile -ExecutionPolicy Bypass -File tests\gate-e\run-e3.ps1
 
-# C-12 QEMU 启动/串口（含 GE-04）
+# C-12 QEMU 启动/串口（ISO-revival/历史；D500 起不属 Gate-E）
 lanc build --target x86_64-unknown-none --boot-image examples\kernel.man -o dist\out\e3\boot.elf
 qemu-system-x86_64 -kernel dist\out\e3\boot.elf -serial file:dist\out\e3\serial.log -display none -no-reboot
 
@@ -229,12 +243,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gen-editor-contracts
 # C-19 DAP 边界文档对照
 Select-String -Path '12-DAP调试客户端.md' -Pattern 'Windows x64|单帧|局部变量|多帧|pause|Linux'
 
-# C-20 R3 工程：打开 + 编辑 + 构建
-lanc build --target x86_64-unknown-none
-# 编辑器 E2E：打开工程→改一行→保存→构建（CI E2E job）
+# C-20 库项目 dogfood（D500；LIB 模式）：打开 + 编辑 + 诊断 + 构建
+# 工程：Gate-E 专用库工程或 dogfood/editor-core 等价库工程（不伪造；记录实际路径/版本）
+lanc build        # 库项目构建；编辑器 E2E：打开工程→改一行→保存→诊断→构建
+# 旧 R3 命令（历史/ISO-revival；不属 Gate-E，保留不删）：
+# lanc build --target x86_64-unknown-none
 
-# C-21 R3 调试闭环（win x64 真 DAP；freestanding 用机器级证据）
-powershell -NoProfile -ExecutionPolicy Bypass -File tests\gate-e\run-e3-r3.ps1
+# C-21 库测试 + 文档（D500；按现有外部 harness；无 lanc test，不虚构）
+powershell -NoProfile -ExecutionPolicy Bypass -File tests\gate-e\run-lib-dogfood.ps1   # 若尚无此脚本，按现有 harness 等价执行并登记实际命令
+lanc doc --out dist\out\gate-e\libdoc <库工程入口文件>
+# 旧 R3 调试命令（历史/ISO-revival；不属 Gate-E，保留不删）：
+# powershell -NoProfile -ExecutionPolicy Bypass -File tests\gate-e\run-e3-r3.ps1
 
 # C-22 插件负例（越权/崩溃/死循环 + 侧载警告）
 powershell -NoProfile -ExecutionPolicy Bypass -File tests\gate-e\run-plugins.ps1
@@ -263,4 +282,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests\gate-e\run-plugins.ps1
 | （当前无） | — | Gate-L 未过，未进入 Gate-E，尚无 waiver | — | — | — | — |
 
 > 追加 waiver 时必须同时更新：本表 + §6 结论的 waiver 计数 + 对应项状态说明；未登记的降级 = 未通过。
-
+>
+> **D500 GAP-11 限时 waiver 规则（E-05）**：仅允许 E0–E1 阶段登记；须证明全量同步路径仍达性能门（诊断 p95 <200ms/相关 EP）；到期条件固定为 **E2 前必须关闭**；登记必须写 `W-GAP11-##`、到期条件、降级行为与签核；**GAP-21/GAP-22 为 Gate-E 入口硬条件，不可 waiver**。E2 起 GAP-11 未关闭即 Gate-E 失败。Gate-L 清单不改。

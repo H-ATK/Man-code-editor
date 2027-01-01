@@ -422,7 +422,7 @@ lanc build / run / fmt / pkg / doctor            # ✅ 已实现（14 子命令�
 | **清除** | `LD_PRELOAD`、`LD_LIBRARY_PATH`、`DYLD_*`、`NODE_OPTIONS`、`PYTHONPATH`、`RUSTC_WRAPPER`、`*_PROXY` | 不许进入编译器子进程（依赖/代理污染，且默认离线） |
 | 禁止新增 | 任何编辑器私有 `MAN_IDE_*` | 除非 21 章登记且语言侧实现（IP-4） |
 
-- **cwd**：workspace 根；单文件模式用文件所在目录。
+- **cwd**：workspace 根；无模式文档页（单文件）用文件所在目录。
 - **关键事实**：`lanc` 从**主文件所在目录**加载同目录 `.mans`（07 章 §3.1.2），所以 cwd 不决定库可见性，**主文件路径**才决定。LSP 当前把文档写到 `%TEMP%\man_lsp\<hash>.man` 再 `--check`（`lsp.rs`）→ **工程目录的 `.mans` 对 LSP 不可见**、诊断归属也不是工程真实路径。**2026-12-14 起统一登记为语言侧 GAP-21（LSP 工程上下文与语言智能；含临时 uri、`didChange` 全量、诊断无 `tags`/`version`、无 completion/definition/rename/semanticTokens/codeAction/documentSymbol）**；编辑器侧只做反查/降级（`EOQ-04-03`），不得自造。
 
 ### 3.7 安全
@@ -654,4 +654,3 @@ man-ide-test ipc --scenario=orphan        # ET-04-10（Win/Linux 各跑一次）
 **语言设计文档**：14 章（退出码/JSON 诊断 schema/LSP 能力与帧/DAP 现状/`env --json`/`--version`）、18 章（诊断码/CLI 总表）、07 章 §3.1.2（`.mans` 从主文件目录加载）、**22 章（GAP-01..27；GAP-16 CLI/target 契约）**、**23 章（并发/GAP-03）**、**24 章（平台契约/host std/GAP-20）**。编辑器侧缺口编号统一以 **21 章映射表**为准（2026-12-14 起重挂到语言 GAP，不再自造 G-01..G-18）；当前值以 `status/manifest.json` 为准（校准 2026-12-14）。
 
 <!-- END -->
-

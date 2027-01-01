@@ -31,7 +31,7 @@
 | `hasSelection` | 有选区 |
 | `readOnly` | 只读（如反编译视图/差异只读侧） |
 | `projectOpen` | 打开了项目（有 `mans.toml`） |
-| `singleFile` | 单文件模式（无项目） |
+| `singleFile` | 无模式文档页（单文件；不是项目；D500/26.2.4） |
 | `lancAvailable` | `lanc` 探测成功 |
 | `lspReady` | LSP 初始化完成 |
 | `dapSession` | 调试会话进行中 |
@@ -297,6 +297,10 @@
 | `minimap.bg` | `#2B2B2B` | `#FFFFFF` | minimap 背景 | UI |
 | `minimap.viewport` | `#4B4B4B` | `#E0E0E0` | minimap 视窗 | UI |
 | `scrollbar.thumb` | `#4B4B4B` | `#C4C4C4` | 滚动条滑块 | UI |
+| `ui.locator.fn.bg` | `#FBBF24` | `#D97706` | 函数定位条色块（D500 初值；U2 对比度验收） | UI |
+| `ui.locator.fn.current.bg` | `#FBBF24` + 高亮/描边 | `#D97706` + 高亮/描边 | 当前 fn 色块（基色 D500；精确高亮/描边 U2 视觉 QA） | UI |
+
+> **函数定位条 token（D497/D500）**：`ui.locator.fn.bg` 为独立橙色 token（浅 `#D97706` / 深 `#FBBF24` 初值，U2 对比度验收）；位置=代码区右侧、滚动条/minimap 左侧，竖条 12px、块间隙 2px、块高 4–64px；当前 fn 声明行背景独立层/token（精确色值 U2 视觉 QA）；不得用 minimap/current-line 代替（详见 07 §3.4.1、27 章）。
 
 ### 3.2 Man 语言 token（词法级）
 
@@ -755,4 +759,3 @@ Man编辑器开发/                      # 仓库根（只放编辑器）
 - **本目录**：02（AS 交互/命令体系）、06（UI/输入/DPI）、07（主题色值/映射权威）、08（文本引擎/编辑操作）、09（高亮/灰显）、10（导航/补全/重构）、11（LSP 客户端）、12（DAP 客户端）、13（CLI/任务）、15（平台差异）、16（安装/文件关联）、17（性能）、18（测试）、20（里程碑/依赖锚点）、21（契约/缺口/契约快照）、22（ED/EOQ/ER）、**24（Gate-E）**、**25（护城河/最小堡垒）**、README、工程台账。
 - **语言文档**：03 章（关键字/属性）、04/05（词法/文法）、13 章 §13.3.7（`Format`/`print` 阶段）、14 章（CLI/LSP/DAP 现状）、**17 章（Gate-L/GL-08）**、18 章（诊断码/CLI/关键字总表）、**21 章（实测记录）**、**22 章（GAP-01..27）**、**23 章（并发/内存模型）**、**24 章（平台契约/host std）**。
 - **源文档**：§2（AS 功能地图）、§5（UI/UX）、§6（E0–E5，历史口径）。
-
