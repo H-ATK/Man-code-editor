@@ -603,8 +603,8 @@ exit == 2  → "内部参数错误"（编辑器/配置 bug），**不**写进用
 |---|---|---|---|
 | Build | 当前 Build 配置（§5.1） | ✅ | `Ctrl+F9` |
 | Package Build | `lanc build [--target T] [-O2]`（包级） | ✅ | — |
-| Run | Build + `--run`（或起进程） | ✅ | `Shift+F10` |
-| Package Run | `lanc run`（host） | ✅ | — |
+| Run | Build + `--run`（或起进程） | ✅ | `Shift+F10`；**仅允许运行的模式**（APP/宿主预览；ISO/EMB 按目标；LIB/DRV 不生成） |
+| Package Run | `lanc run`（host） | ✅ | —；同上，**LIB/DRV/不含运行的模式不生成** |
 | Check（诊断） | `lanc <src> --check --diag-format json` | ✅ | 保存时自动 |
 | Format | `lanc fmt <file>` | ✅ | `Ctrl+Alt+L` |
 | Format Check | `lanc fmt --check <file>` | ✅ | — |
@@ -627,6 +627,8 @@ exit == 2  → "内部参数错误"（编辑器/配置 bug），**不**写进用
 - 目标解析：`--board`/项目清单/profile；未知/不匹配 fail-closed；probe-first，**禁止烧测试镜像猜架构**；无硬件可编译到目录；未知架构胖包（裸机需选板卡）。
 - 任务模型：异步任务/可取消/进度/日志/失败恢复；外部二进制高级模式与警告；容量/保护检查；自检与校验；不得静默回退/自动烧录。
 - 实现落点：编辑器侧 `compat/embedded-flash/` + 标准 flash service 客户端；板卡 profile/probe/烧录算法/BSP 归嵌入式驱动/BSP 仓；不写进编辑器/UI core；不改语言核心；post-Gate-E。
+
+> **模式裁剪（D497）**：上表是全局目标模板，不是每个模式都具备。实际任务模板由模式策略表派生：ISO=镜像/启动/安装介质等；APP=宿主预览/应用运行；EMB=固件构建/QEMU/板卡调试；DRV=驱动构建/mock/QEMU/开发板测试；LIB=库构建/库测试。**模式禁止的模板（如 EMB 的 ISO 打包、LIB 的 Run/Package Run、DRV 的应用运行）不生成、不注册、不进命令面板/快捷键/菜单**；允许但未就绪的能力才置灰并给原因。
 
 ### 8.2 自定义任务
 

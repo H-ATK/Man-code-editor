@@ -1,6 +1,8 @@
 ﻿# AGENTS.md — Man 编辑器（man-ide）
 
-> **2026-12-24 D179/D180（用户）**：当前开发范围 = **语言设计清单 + 编辑器开发清单**；**Pure 系统开发暂缓**；编辑器已纳入当前范围（设计/清单/安装更新要求可更新；**Gate-L 未过不写编辑器实现**，Gate-E 按门序）。**D180**：编辑器与语言工具链更新统一“先卸载旧版，再安装新版”，禁止覆盖安装（16 章 §3.3.1/§3.3.2/§3.3.5、24 章 GE-02-7/C-13、GAP-35）。Gate-L NOT PASSED、1.0 未完成、无发布、P0 不 waiver、L2。
+> **2026-12-24 D179/D180（用户）**：当前开发范围 = **语言设计清单 + 编辑器开发清单**；**Pure 系统开发暂缓**；编辑器已纳入当前范围（设计/清单/安装更新要求可更新；**Gate-L 未过不写编辑器实现**，Gate-E 按门序）。
+>
+> **2027-01-01 D497/D326（用户）**：语言设计清单全量不变；顺序 语言→编辑器→驱动库；**每个开发路径的编辑器页面独立设计、独立重写**（不是统一界面；仅真正可复用组件/基础设施复用）；**模式外功能必须不存在**（不是隐藏/禁用/灰显）；**函数定位条每个编辑器页面必备（27 章）**；首期页面 EMB/DRV/LIB + 项目中心（ISO/APP 设计保留、暂缓）。Gate-L 未过不写实现。**D180**：编辑器与语言工具链更新统一“先卸载旧版，再安装新版”，禁止覆盖安装（16 章 §3.3.1/§3.3.2/§3.3.5、24 章 GE-02-7/C-13、GAP-35）。Gate-L NOT PASSED、1.0 未完成、无发布、P0 不 waiver、L2。
 
 
 > 许可证：**MITNC-1.0（MIT + NO CLAUDE，SPDX `LicenseRef-MITNC-1.0`）**，见根目录 `LICENSE`；source-available，非 OSI 开源；排除 Anthropic。
@@ -13,12 +15,12 @@
 - **阶段**：Gate-E；当前无实现。Gate-L 未过不写编辑器代码。
 
 ## 硬规则
-1. 五模式 ISO/应用/嵌入式/驱动/库全部必做；E0 起全部 Man；UI 需求单一来源 `Man应用ui库/docs/editor-ui-requirements.md`（编辑器 UI 已并入应用 UI 库，ED-52）；不另立编辑器 UI 仓。
+1. 五模式 ISO/应用/嵌入式/驱动/库设计全部必做（首期页面按 D326 为 EMB/DRV/LIB + 项目中心；ISO/APP 暂缓、设计保留）；各路径编辑器页面独立重写、不是统一界面；模式外功能必须不存在；函数定位条每个编辑器页面必备（27 章）；E0 起全部 Man；UI 需求单一来源 `Man应用ui库/docs/editor-ui-requirements.md`（编辑器 UI 已并入应用 UI 库，ED-52）；不另立编辑器 UI 仓。
 2. 不做 Android target/JNI/NDK/cdylib；Android Studio 风格/主题/快捷键仅 IDE 视觉交互参照。
 3. D95 烧录助手：先只读 probe，不烧测试镜像猜架构；post-Gate-E；编辑器只调 flash service。D94 target 选择/D97 模式过滤按规划。
 4. D98/D99：编辑器只消费 `.manpkg`，按 mode/target/签名/整包验证结果过滤/阻止；不复制库源码、不加载 `.so`；D99 负例 D99-N01..N12。
 5. Gate-E 顺序 U0→U1→U2（含 E0 P0 MU-REQ）→E0；完整 U5 按 D103 纳入 1.0、排在 Gate-E 后；E5 只验最小 a11y。
-6. 设计文档 `设计文档/`（先读 README、26 章）；GitHub `H-ATK/Man-code-editor`（SSH `gh-man-editor`）；只读/写本仓。
+6. 设计文档 `设计文档/`（先读 README、26/27 章）；GitHub `H-ATK/Man-code-editor`（SSH `gh-man-editor`）；只读/写本仓。
 
 ## 开工前
 - 读 `Man语言开发/AGENTS.md`、`HANDOFF.md`、本仓 README/规划；确认当前阶段与边界；只写本仓。
