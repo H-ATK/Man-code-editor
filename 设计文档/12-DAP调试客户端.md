@@ -17,57 +17,6 @@
 
 ---
 
-## 1. 本章范围
-
-### 1.1 本章管什么
-
-1. **`lanc dap` 契约**：stdio 帧、request/response/event、`seq` 语义、能力协商、请求/事件清单（含 JSON 示例）；**v1 已实现子集见 §3 状态声明**。
-2. **编辑器 UI**：Debug 工具窗口（Frames/Variables/Watches/Console/Breakpoints/Memory/Disassembly）、gutter 断点、悬停求值、调试控制条、多会话。
-3. **断点模型**：行/条件/命中次数/临时/日志点；验证状态；源码映射依赖；未映射提示。
-4. **启动/附加**：与 `lanc build` 产物的关系、QEMU 启动参数与串口、gdb 互操作边界。
-5. **会话隔离/崩溃/超时**；**安全**（工作区信任，非可信程序不自动运行）。
-6. **调试信息依赖**：语句级行表 ✅ / 变量位置 ⬜ → 三级降级（无变量信息时只做行断点/寄存器/地址级）。
-7. **Mock/测试**：DAP mock server、断点/单步/变量/崩溃用例（ET-12-*）。
-8. 实现落点、验收、状态、OQ、交叉引用。
-
-### 1.2 本章不管什么
-
-| 不管 | 归谁 | 理由 |
-|---|---|---|
-| 调试信息的**生成**（DWARF/行表/变量位置） | 语言文档 12 章、语言仓库 | 编辑器只消费；不解析 `.debug_*` 段（那是编辑器在猜语言） |
-| 调试器内核（ptrace/Win32 Debug API/断点注入） | 语言侧 `lanc dap` | HC-01：编辑器不做调试后端 |
-| QEMU 的安装/分发 | 语言侧/用户环境 | 编辑器只传命令行 |
-| 程序如何被构建（参数/产物路径） | 13 章 | 本章只引用"产物形态 → 用哪种 launch" |
-| 崩溃转储/事后调试 | 20 章路线图 | v1 不做 |
-| 反汇编器实现 | 语言侧适配器（或用 LLVM `llvm-objdump`） | 编辑器只渲染 `disassemble` 结果 |
-
-### 1.3 为什么 DAP 比 LSP 重得多（先认清现实）
-
-| 维度 | LSP（11 章） | DAP（本章） |
-|---|---|---|
-| 语言侧现状 | ✅ 有 `lanc lsp`（诊断 + hover/inlay hint） | 🟡 有 `lanc dap`（仅 Windows x64：行断点/继续/单步/寄存器/单帧） |
-| 前置技术 | 前端 + 诊断 JSON（已有） | 语句级 DWARF 行表已落地（`-g`）；**变量位置映射/CFI 无** |
-| 编辑器工作量 | 帧 + 诊断渲染 | 帧 + 会话状态机 + 断点映射 + 变量树 + 内存/反汇编视图 + 多会话 |
-| 失败代价 | 诊断不准（可容忍） | 程序被意外暂停/继续、断点错位（**会毁掉调试信任**） |
-| 语言侧估计 | 一轮（L6c ✅） | 已交付 v1（Windows x64；语言文档 14 章 §3.8.2）；变量/多帧/pause/Linux 属后续 |
-
-> **结论**：**现在能做的** = Windows x64 行断点/继续/单步/寄存器/单帧（地址级与语句级之间）；**目标** = 变量/多帧/pause/Linux/QEMU 裸机调试（等语言侧适配器与 DWARF 变量位置）。编辑器与文档必须把两者分清，UI 上标"无源码映射/无变量"。
-
----
-
-## 2. 硬约束映射
-
-| 硬约束 | 本章落地 | 检查点 |
-|---|---|---|
-| HC-01 调试器不绑定 | 只 spawn `lanc dap`；编辑器无 ptrace/Win32 Debug API 调用 | 依赖/系统调用审计 |
-| HC-02 最终 Man | `man-ide/src/proto/dap/` + `man-ide/src/debug/`（目标路径，⬜） | E5 清单（05 章） |
-| HC-04 双平台 | Windows 用 Win32 调试 API（在 `lanc dap` 里，v1 ✅）；Linux 用 ptrace（⬜ 目标）；**编辑器侧代码完全平台无关** | 15 章矩阵 |
-| HC-08 协议版本化 | `initialize` 带 `clientID`/`adapterID`/`linesStartAt1`/`pathFormat`；适配器回 `supports*` 能力；不匹配降级 | §3.5、§3.6 |
-| HC-11 无遥测 | 不发任何网络；QEMU/程序输出只进 Console（目标；v1 程序 stdout 未接入 `output`） | 网络审计 |
-| 安全（源文档 §9） | 未信任工作区**禁止**自动 launch；QEMU 参数白名单；不拼 shell | §8 |
-
----
-
 ## 3. `lanc dap` 契约（Windows x64 v1 已实现；其余目标）
 
 > **状态声明（校准日 2026-12-14）**：`crates/lanc/src/dap.rs` 已实现 `lanc dap`，**仅 Windows x64**（Win32 调试 API；非 Windows 打印错误并退 2）。已实现命令：`initialize`/`launch`/`configurationDone`/`setBreakpoints`（**只读 `line`**）/`threads`/`stackTrace`（**单帧**，`totalFrames=1`）/`scopes`（只有 Registers）/`variables`（寄存器）/`continue`/`next`/`stepIn`/`stepOut`/`pause`（只回响应；运行中不读新请求）/`terminate`/`disconnect`；`evaluate` 明确报错；`attach`/`setExceptionBreakpoints`/`setFunctionBreakpoints`/`readMemory`/`disassemble`/`loadedSources`/`exceptionInfo`/`setVariable`/`source`/`restart` **未实现**。capability 大部分 `false`（§3.5）。本节其余请求/事件是**目标契约**，等语言侧补齐。
@@ -779,34 +728,6 @@ DWARF
 
 ---
 
-## 11. 实现落点（Man 目标模块，全部 ⬜）
-
-| 模块（目标路径） | 职责 | 状态 |
-|---|---|---|
-| `man-ide/src/proto/dap/frame.rs` | 帧读写（复用 11 章 `proto/frame.rs`） | ⬜ |
-| `man-ide/src/proto/dap/client.rs` | `seq`/`request_seq` 表、请求超时、事件分发 | ⬜ |
-| `man-ide/src/proto/dap/capabilities.rs` | `supports*` 解析 + UI 门控 | ⬜ |
-| `man-ide/src/proto/dap/session.rs` | 会话状态机（§7.4）、多会话管理 | ⬜ |
-| `man-ide/src/proto/dap/breakpoints.rs` | 断点模型、批量 `setBreakpoints`、锚点跟随 | ⬜ |
-| `man-ide/src/proto/dap/variables.rs` | `scopes`/`variables` 树、懒加载、失效 | ⬜ |
-| `man-ide/src/proto/dap/memory.rs` | `readMemory` 分页 + 十六进制视图 | ⬜ |
-| `man-ide/src/proto/dap/disasm.rs` | `disassemble` 渲染 + PC 匹配 | ⬜ |
-| `man-ide/src/debug/ui/frames.rs` | Frames 面板 | ⬜ |
-| `man-ide/src/debug/ui/console.rs` | Console（程序输出 + 适配器消息） | ⬜ |
-| `man-ide/src/debug/ui/controls.rs` | 控制条 + 快捷键绑定 | ⬜ |
-| `man-ide/src/debug/launch_config.rs` | launch/attach 配置模型（与 13 章 Run 配置共用结构） | ⬜ |
-| `man-ide/tests/mock_dap.rs` | Mock server + ET-12-* | ⬜ |
-| `man-ide/tests/dap_golden/*.json` | 帧级 golden | ⬜ |
-
-**实现顺序建议**：
-
-1. `frame.rs` + `client.rs` + mock（不依赖语言侧）。
-2. `session.rs` + `controls.rs`（L0 可用：起停 + Console）。
-3. `memory.rs` + `disasm.rs`（L1 可用）。
-4. `breakpoints.rs` + `variables.rs`（等语言侧 DWARF → L2）。
-
----
-
 ## 12. 验收
 
 | 编号 | 验收项 | 依赖 | 现状 |
@@ -826,63 +747,8 @@ DWARF
 
 ---
 
-## 13. 状态
 
-| 部分 | 状态 | 说明 |
-|---|---|---|
-| `lanc dap` 契约（§3） | 🟡 | **语言侧 v1 已实现（Windows x64）：行断点/继续/单步/寄存器/单帧**；变量/多帧/pause/Linux/QEMU ⬜ 目标 |
-| UI（§4） | ⬜ | 依赖 06 章 dock/table/tree 控件；按 capability 门控 |
-| 断点（§5） | 🟡 | 行断点 v1 可用（`-g` 语句级行表，Windows x64）；条件/命中/日志/函数/异常断点 ⬜ |
-| 启动/附加（§6） | 🟡 | v1 只有 native（Windows x64）launch；QEMU/RSP/attach ⬜ 目标 |
-| 隔离/安全（§7/§8） | ⬜ | 设计与 04/19 章一致 |
-| DWARF 降级（§9） | 🟡 | 语句级行表 + 子程序名 ✅；变量位置/CFI ⬜ |
-| Mock/测试（§10） | ⬜ | 用例清单已写；v1 真实冒烟见 §10.1 注 |
+> 📦 **D508 归档**：本章 「11. 实现落点（Man 目标模块，全部 ⬜）」；「13. 状态」；「14. 开放问题」；「15. 交叉引用」 已移出正文，原文见备份 `C:\Users\20823\Desktop\Man大文件\token-slim-2027-01-01\Man编辑器开发\设计文档\12-DAP调试客户端.md`；定位见 `设计文档\archive\token-slim-2027-01-01\INDEX.md`。正文规范/验收要求不变。
 
----
 
-## 14. 开放问题
-
-| 编号 | 问题 | 影响 | 建议 |
-|---|---|---|---|
-| EOQ-12-01 | 语言侧何时补齐变量/多帧/运行中 pause/Linux？ | E3 完整调试 | v1 已交付 Windows x64 行断点级；建议 1.0 内补（D103；阶段后置）（不进 1.0 门） |
-| EOQ-12-02 | DWARF 变量位置/CFI 的落地顺序 | L2 完整调试 | 行表已 ✅；按语言 12 章路线补 `DW_AT_location`/CFI；编辑器不催，但 E3 前必须有 |
-| EOQ-12-03 | QEMU 集成方式：适配器起 QEMU（推荐）还是编辑器起？ | 多会话/崩溃隔离 | **适配器起**：编辑器只管 DAP，QEMU 是适配器子进程 |
-| EOQ-12-04 | RSP 客户端自己实现还是依赖 gdb？ | 依赖/体积/一致性 | 自实现（`qSupported`/`vCont`/`Z0` 子集够用）；gdb 只作文档逃生口 |
-| EOQ-12-05 | 地址断点的自定义命令名（`man/setAddressBreakpoint`）是否可接受？ | 协议扩展 | 需要语言侧同意；否则先用 `setBreakpoints` + `line` 伪造（不可靠，不推荐） |
-| EOQ-12-06 | 临时断点用"编辑器命中后自删"是否够？ | 语义一致性 | 够（DAP 无标准字段）；但命中检测依赖 `stopped` 的 reason |
-| EOQ-12-07 | 变量分页（`supportsVariablePaging`）是否必须？ | 大数组/大结构 | 先 false（一次取全）；> 1000 项时提示 |
-| EOQ-12-08 | 是否需要"反向调试/记录重放"？ | 复杂度 | v1/v2 都不做（DAP `supportsStepBack` 保持 false） |
-| EOQ-12-09 | 反汇编器：适配器内置还是调 `llvm-objdump`？ | 架构支持/体积 | 适配器内置（多架构）；`llvm-objdump` 只作离线兜底 |
-| EOQ-12-10 | 内核调试是否需要硬件断点/多核暂停？ | 裸机体验 | v1 只 `allThreadsStopped`；多核后续 |
-
----
-
-## 15. 交叉引用
-
-| 章 | 关系 |
-|---|---|
-| 03 架构 | 三层进程（编辑器/适配器/目标）在架构图里的位置 |
-| 04 协议隔离与 IPC | 子进程框架、超时/崩溃/日志（本章复用） |
-| 05 Man 实现策略 | 模块布局、E5 重写清单 |
-| 06 UI 框架 | dock/table/tree/tooltip 控件（Debug 窗口全靠它） |
-| 07 主题 | 断点图标/gutter/反汇编写色 |
-| 08 文本编辑 | 行号、marker 锚点、UTF-16 |
-| 11 LSP | 共用帧层与超时规则；DAP 是第二个协议客户端 |
-| 13 CLI/构建 | 产物形态、`-O0`、输出路径、QEMU 参数来源 |
-| 14 项目模型 | 断点/launch 配置持久化、workspace 切换 |
-| 15 跨平台 | Win32 Debug API vs ptrace 的差异（在适配器里） |
-| 16 安装 | 不捆绑 gdb/QEMU 的说明 |
-| 17 性能 | 变量树/内存视图的渲染预算 |
-| 18 测试 | Mock 规范、golden |
-| 19 安全 | 工作区信任、参数白名单 |
-| 20 路线图 | E3 阶段与语言侧 DAP 后续（变量/多帧/pause/Linux/QEMU）的对接 |
-| 21 契约 | §3 的请求清单 = 语言侧交付清单（v1 已交付子集见 §3.4 状态注） |
-| 22 风险/OQ | EOQ-12-* |
-| 23 附录 | DAP 方法/事件/快捷键速查 |
-
-**语言文档**：14 章 §3.8.2（`lanc dap` 契约）、12 章 §12.3.9（DWARF 路线）、11 章（panic/陷阱的可诊断信息：RIP/CS/RFLAGS）、06 章（类型布局，变量展开需要）、22 章 GAP 台账（DAP 后续项按语言侧工具链缺口跟踪）。
-
----
-
-> **本章一句话**：`lanc dap` v1 只在 **Windows x64** 上给了"行断点/继续/单步/寄存器/单帧"；编辑器必须按 capability 门控 UI、把**变量/多帧/pause/Linux/QEMU**明确标为目标——不许用寄存器猜变量、用地址猜行号、把非 Windows 说成可用。
-
+> 📦 **D508 归档**：本章 「1. 本章范围」；「2. 硬约束映射」 已移出正文，原文见备份 `C:\Users\20823\Desktop\Man大文件\token-slim-2027-01-01\Man编辑器开发\设计文档\12-DAP调试客户端.md`；定位见 `设计文档\archive\token-slim-2027-01-01\INDEX.md`。正文规范/验收要求不变。

@@ -8,69 +8,6 @@
 > 标记：`✅` 已实现且有证据（仅语言侧）/ `🟡` 部分 / `⬜` 未实现 / `⚠️` 未核实或冲突；能力状态不手写，随校准日引用 status。
 > 编号：决策引用 22 章 `ED-##`（本章新增建议标"建议值，待 22 章登记"）；本章自有条目用 `EOQ-05-*`/`ET-05-*`（章前缀，18/22 章合并去重）。
 
-## 1. 本章范围
-
-### 1.1 本章管什么
-
-1. **实现语言契约的逐层落地**：每层最终是 Man、允许的临时实现、依据（源文档 §0.1 的展开）。
-2. **顺序**：E0 起全部 Man；`bootstrap/` 仅 mock/probe/夹具/benchmark；`E5` 的硬前置是什么；明确"不允许只换 UI、核心仍 Rust/TS"，也**不允许 E0–E4 先用 Tauri/Rust 做产品壳**。
-3. **Man 版本依赖矩阵**：编辑器用到的每项语言能力 → 语言阶段（L8/L9/L5-format/U1/U2）→ **语言侧现状** → 缺它时停在哪、登记到 21 章。
-4. **Man 编码规范**（编辑器项目内，可评审、可扫描）：无 GC/RAII、错误处理、命名与文件布局、unsafe 规则、热路径无隐式分配、`#[no_alloc]`（语言侧已实现，可直接用）。
-5. **事件循环/UI 回调**：`Msg` 枚举/命令表（主形态，可测试）；闭包/函数指针/`&dyn`（L9 核心已收口）只用于 UI 边界；插件调用**跨进程**、不在 UI 线程阻塞。
-6. **平台适配层**：`platform/`（窗口/输入/文件/终端/进程）抽象（trait 已可用；无用户泛型 GAP-05，用具体类型 + `&dyn`）、Windows/Linux 两套 backend、UI 走 man-ui host backend（需 GL-08）。
-7. **bootstrap 迁移清单**：允许范围、`bootstrap/` 隔离、接口契约、E5 删除检查（交付说明要求）、迁移步骤与验收。
-8. **FFI 边界**（若必须）：C ABI、`unsafe` 理由、所有权规则、**不可跨越边界传 Man 内部类型**。
-9. **验收脚本**：依赖扫描（仓库内不得出现编译器 crate）、`bootstrap/` 文件清单、E5 后"无 Rust/TS 核心残留、无 WebView 残留"。
-
-### 1.2 本章不管什么
-
-| 不管的事 | 归属 |
-|---|---|
-| 分层/进程模型/线程模型本身 | 03 章 |
-| LSP/DAP/CLI 帧、版本协商、超时/重启 | 04 章 |
-| UI 控件/布局/主题细节 | 06/07 章 |
-| 文本引擎算法（rope/undo/多光标） | 08 章 |
-| 安装包内容与 `man-ide doctor` 检查项 | 16 章 |
-| 语言语义/类型系统/借用规则 | 语言文档 01–19 章 |
-| man-ui 的内部实现 | `Man应用ui库\`（U1/U2，编辑器只依赖发布物） |
-
-### 1.3 读者与前置
-
-- 读者：接手写 `man-ide` 的第一位实现者、评审、语言侧契约对接人、交付说明审阅者。
-- 前置：03 章（架构）、04 章（IPC）；语言文档 17 章 §3.4.3（E0–E5）、13 章 §13.4.1、05 章 §3.7/§3.12；源文档 §0.1/§0.2/§14。
-
-### 1.4 成功判据
-
-| # | 判据 | 验证 |
-|---:|---|---|
-| 1 | 交付说明能逐文件回答"这是 Man / 这是 `bootstrap/` / 这是脚本" | 评审 + §4.1 清单 |
-| 2 | E5 后 `bootstrap/` 为空（测试夹具在 `tests/`/`scripts/`）、发布包无 Rust/TS/WebView 核心 | ET-05-04/05 + `scripts\check-bootstrap.ps1` |
-| 3 | 仓库（任何阶段）都不出现编译器 crate 依赖 | ET-05-01/02 |
-| 4 | 每个语言能力缺口都有一条登记（21 章）而不是"绕过" | §3.4 矩阵 + 21 章核对 |
-| 5 | 编辑器 Man 核心零 `unsafe`（FFI 例外需理由 + 审计） | `lanc audit unsafe`（14 章 §3.8.3）+ ET-05-06 |
-
-## 2. 硬约束映射
-
-| 约束 | 本章落点 | 检查方式 |
-|---|---|---|
-| **HC-02** 最终 Man 写核心+UI | §3.1（逐层契约）、§3.2（顺序）、§3.3（E0–E5）、§3.8（迁移/E5 删除） | ET-05-04：文件清单 + 源码扫描 |
-| **HC-10** 缺能力就停 | §3.4（依赖矩阵）、§3.8.6（停下流程） | 矩阵每行必须有"缺它时停在哪" |
-| **HC-03** UI 用 man-ui | §3.7（平台/UI 边界：编辑器不写 `ui/`） | 仓库扫描：无 `ui/` 源码副本（ET-05-03） |
-| **HC-01** 编译器不绑定 | §3.8.2（bootstrap 也不许引编译器 crate）、§4.1 | ET-05-01/02（与 04 章 C1–C6 共用） |
-| **HC-09** 源码边界 | §3.5.3（仓库布局）、§3.8.1（`bootstrap/` 只在 man-ide 内） | 依赖路径扫描 |
-| **HC-12** 不做 Electron | §3.3（E0 起无 Tauri/WebView 产品路径）、§3.8.4（E5 检查含 WebView/Man-only） | ET-05-05 |
-| **HC-11** 无遥测 | §3.5（编码规范：日志本地） | 04 章 §3.4.5 |
-| **HC-06/07** 不做编辑器侧分析 | §3.5.2（错误处理不背语言语义）、§3.4（能力矩阵不含类型推断） | 代码评审 |
-
-**本章硬规则**：
-
-- **MP-1（P0）**：E0 起编辑器**产品路径全部 Man**（文本引擎/项目模型/索引/LSP/DAP/CLI 客户端/命令系统/插件宿主/UI）；只换 UI 不满足（源文档 §0.1/§6）。
-- **MP-2（P0）**：`bootstrap/` **只允许** mock server（LSP/DAP/CLI）、协议探针、测试夹具、一次性 benchmark；**出现 UI/文本/索引/协议客户端等产品代码 = Gate-E 失败**。B 期（Tauri/WebView/Rust 壳）已取消，只作历史记录。
-- **MP-3（P1）**：编辑器 Man 核心零 `unsafe`；FFI 例外必须带 `#[unsafe(reason = "...")]` 并通过 `lanc audit unsafe`。
-- **MP-4（P1）**：不许为了绕过语言缺口换语言、换实现、内嵌脚本引擎（HC-10；源文档 §0.1）。
-- **MP-5（P1）**：不许跨越 FFI/IPC 边界传 Man 内部类型（§3.9）。
-- **MP-6（P0，路线收口）**：24 章、05/06/20/README/01 章**只允许一种路线说法**：E0 全 Man、bootstrap 仅 mock/probe/夹具/benchmark、Tauri 只历史；任何"E0 用 Tauri/WebView"的许可都不存在。
-
 ## 3. 规范正文
 
 ### 3.1 实现语言契约（逐层展开源文档 §0.1）
@@ -331,79 +268,6 @@ src/plat_ffi.mans    ⬜ （仅当必须）FFI shim；唯一允许 unsafe 的位
 | 平台层不许有业务 | 平台层只做"能力"，不出现"文档/项目/诊断"等概念（03 章 D1/D3） |
 | 可测试性 | 每个 port 有一个 fake 实现供测试（内存文件系统/假进程），否则测试要起真进程 |
 
-### 3.8 bootstrap 迁移清单
-
-#### 3.8.1 bootstrap 允许范围（写死：只有 mock/probe/夹具/benchmark）
-
-> **路线收口（决定书 §2）**：`bootstrap/` **不允许** UI/文本引擎/索引/项目模型/协议客户端等产品代码，**不允许 Tauri/WebView/Rust 壳**（B 期已取消，只作历史）。E5 终态 `bootstrap/` 为空，测试夹具迁到 `tests/`/`scripts/`。
-
-| 子目录（建议） | 语言 | 允许内容 | 禁止内容 | 生命周期 |
-|---|---|---|---|---|
-| `bootstrap/mock/` | 任一（Rust/Python 均可，最省事） | mock LSP/DAP/CLI server、崩溃/异常注入夹具 | 被 `src/` 依赖、进入发布产物 | 可保留到 E5 后（迁 `tests/`/`scripts/`，测试基础设施不算核心） |
-| `bootstrap/probe/` | 任一 | **一次性**协议探针：实测 CLI 退出码/JSON、LSP 帧/握手、DAP 事件 | 长期维护的协议客户端；进入发布包 | 用完即删；结论进 `docs/` 与契约快照 |
-| `bootstrap/bench/` | 任一 | **一次性** benchmark（对照语言侧/UI 基线） | 产品功能/长期基准设施（长期基准放 `scripts/`） | 结果入库即删 |
-| `scripts/` | PowerShell/Python/Shell | 依赖扫描、E5 删除检查、`check-bootstrap` CI 门、打包、基准 | 业务逻辑 | 永久（源文档 §0.1 明确允许） |
-
-**硬边界**：`bootstrap/` 与 `src/` **零代码共享**——不 import、不复制、不通过共享内存交换对象；它们之间只有 04 章的进程协议或测试数据文件。
-
-**CI 门（P0）**：`scripts\check-bootstrap.ps1` 扫描 `bootstrap/`：
-- 允许：`mock/`、`probe/`、`bench/`、`fixtures/` 及 `tests/`/`scripts/` 下的夹具；
-- 禁止：任何 `src/` 产品实现副本、UI/文本/索引/协议客户端代码、`tauri`/`webview` 依赖 → **Gate-E 失败**。
-
-#### 3.8.2 隔离规则（可扫描）
-
-| # | 规则 | 检查 |
-|---:|---|---|
-| 1 | `src/`（Man）不得出现 `bootstrap` 字样 | grep |
-| 2 | `bootstrap/` 不得被 `src/` 的构建引用（无路径依赖、无 include） | 依赖清单 + 构建脚本 |
-| 3 | `bootstrap/` 各目录有**独立**构建入口/脚本，不参与 `src/` 构建 | 构建脚本 |
-| 4 | `bootstrap/` 产物**不进任何发布包**（不存在"引导版"许可；E0 起发布包只含 Man + man-ui 发布物） | 打包清单 |
-| 5 | `bootstrap/` 不得引编译器 crate（04 章 §3.1） | C1–C6 扫描 |
-| 6 | `bootstrap/` 无产品代码（UI/文本/索引/协议客户端）；仅 mock/probe/夹具/一次性 benchmark | `scripts\check-bootstrap.ps1`（CI 门，失败 = Gate-E 失败） |
-
-#### 3.8.3 接口契约（迁移的可判定性）
-
-1. **契约基准是 04 章的帧/超时/错误码 + mock/黄金帧**（不是"bootstrap 产品实现"）：Man 客户端必须通过同一套 mock 与黄金帧测试（04 章 ET-04-03..08）。
-2. **对拍基准**：同一场景（打开文件→编辑→诊断→构建）在 **Man 实现 vs mock/黄金记录** 下用户可见结果一致（允许性能差异）；`bootstrap/` 只提供 mock/记录，不提供产品实现。
-3. 迁移完成的判定 = **对拍测试通过 + bootstrap 产品路径本就不存在（E0 起）**；E5 的判定 = `bootstrap/` 清空 + §3.8.4 全过。
-
-#### 3.8.4 E5 删除检查（交付说明必须逐条回答）
-
-| # | 检查 | 命令/方法 | 通过条件 |
-|---:|---|---|---|
-| 1 | 无 Rust 核心源码 | `glob **/*.rs`（排除 `scripts/`、`tests/`、`docs/`） | 0 个 |
-| 2 | 无 TS/JS 核心源码 | `glob **/*.{ts,tsx,js,jsx}`（排除 `scripts/`、`docs/`） | 0 个 |
-| 3 | `bootstrap/` **为空**（或仅剩测试夹具，且必须已迁到 `tests/`/`scripts/`） | `Get-ChildItem bootstrap` + `scripts\check-bootstrap.ps1` | 空；产品代码 0；mock 例外允许 |
-| 4 | 无 Node/Rust 构建清单 | 无 `package.json`/`node_modules`/`Cargo.toml`（`scripts/`、`tests/` 夹具除外） | 0 个 |
-| 5 | **Man-only / 无 WebView** | 发布包无 Rust/TS/WebView 核心；`src/` 全 Man；UI 来自 man-ui 发布包；无 WebView2/WebKitGTK 运行时依赖；`man-ide doctor` 报 `bootstrap: none` | 通过 |
-| 6 | 全部 Man 源可编译+格式+审计 | `lanc --check src\main.man`、`lanc fmt --check src\*.man`、`lanc audit unsafe src\*.man` | 全 0 退出码 |
-| 7 | 交付说明列全 Man 文件与例外 | 人工评审 | 无"未说明的例外" |
-
-#### 3.8.5 迁移步骤（每步都有验收与回滚）
-
-| 步 | 做什么 | 产物 | 验收 | 回滚 |
-|---:|---|---|---|---|
-| S1 | 冻结协议契约（04 章定稿）+ 建 mock 与黄金帧 | `bootstrap/mock/`、`tests/ipc/` | ET-04-03..08 全过 | 无（只加测试） |
-| S2 | 建 Man 骨架：入口/事件循环/日志/错误类型 | `src/main.man`、`src/app.mans` | `lanc --check` 通过；启动打印一行日志 | 删文件 |
-| S3 | 写 IPC/进程管理（`procman`/`ipc`/`lsp`/`cli`，全 Man） | `src/ipc.mans` 等 | 同一 mock/黄金帧下结果一致（**不与 bootstrap 产品实现对比**） | 删文件 |
-| S4 | 写文本/项目/索引（全 Man） | `src/text.mans` 等 | 黄金样例（编辑/undo/多光标/大文件）与参考模型一致 | 同上 |
-| S5 | 写 UI 到 man-ui host backend | `src/ui.mans` + `plat_ui` | 功能勾选表（02 章）全绿 | 同上 |
-| S6 | 写插件宿主 | `src/plugin.mans` | 插件协议 mock 测试 | 同上 |
-| S7 | 清空 `bootstrap/`（夹具迁 `tests/`/`scripts/`）+ 跑 §3.8.4 + CI 门 | 干净仓库 | 7 条全过；`check-bootstrap` 通过 | 从版本库恢复（S7 是"最后一刀"） |
-
-**顺序不可颠倒的理由**：S3 最不依赖 UI，最容易对拍；S5 最贵、最喜欢变（先做 UI 会返工核心接口）。**S5 之前不许宣布"E5 快好了"**。
-
-#### 3.8.6 缺能力时的"停下"流程（HC-10 的可执行版）
-
-```text
-1. 在 21 章登记：能力名 / 编辑器用途 / 语言阶段 / 证据（文档章 §节 或 仓库文件:行）
-2. 在 21 章映射到语言侧 GAP-01..27 / GL-04a/04c/08（禁止编辑器自造语言缺口编号）
-3. 在本章 §3.4 矩阵对应行标 ⬜/🟡，并写"缺它时停在哪"
-4. 在 22 章登记 OQ（若要语言侧决策）或 D（若要改策略）
-5. 停止该模块的 Man 实现；允许继续做"不依赖该能力"的部分（如接口/测试/文档）
-6. 禁止：换语言、内嵌脚本引擎、手写替代实现（JSON 除外，见 EOQ-05-01）
-```
-
 ### 3.9 FFI 边界（若必须）
 
 #### 3.9.1 允许条件（三个都满足才允许）
@@ -503,51 +367,6 @@ scripts\check-bootstrap.ps1
 man-ide --about        # 输出 "bootstrap: none"
 ```
 
-## 5. 实现落点（目标形态，全部 ⬜）
-
-```text
-Man编辑器开发/
-  AGENTS.md                      ✅ 唯一现状文件（实测）
-  mans.toml                      ⬜ name = "man-ide"；无编译器/无编译器路径依赖
-  src/                           ⬜ 全部 Man（平铺，理由见 §3.5.3）
-    main.man                     ⬜ 入口：配置 → UI → 事件循环
-    app.mans                     ⬜ 生命周期/会话/崩溃恢复提示
-    plat_proc.mans               ⬜ 进程（含进程容器）
-    plat_fs.mans                 ⬜ 文件/路径
-    plat_time.mans               ⬜ 时钟/定时器
-    plat_thread.mans             ⬜ 线程/邮箱
-    plat_term.mans               ⬜ 终端原语
-    plat_ui.mans                 ⬜ man-ui host backend 装配
-    plat_ffi.mans                ⬜ （仅当必须）FFI shim；唯一允许 unsafe
-    procman.mans                 ⬜ 定位/版本探测/启动超时/退避熔断（04 章 §3.4、§5）
-    text.mans                    ⬜ 文本/undo/选区/高亮缓存
-    project.mans                 ⬜ 项目/索引/设置/命令/搜索
-    ipc.mans                     ⬜ 帧/请求表/超时（04 章）
-    lsp.mans                     ⬜ LSP 客户端
-    dap.mans                     ⬜ DAP 客户端
-    cli.mans                     ⬜ CLI 客户端/任务
-    term.mans                    ⬜ 终端会话
-    plugin.mans                  ⬜ 插件宿主（协议）
-    ui.mans                      ⬜ 窗口/工具窗口/Problems/设置装配
-  bootstrap/                     ⬜ 仅 mock/probe/夹具/benchmark（§3.8.1）；E5 为空
-    mock/ probe/ bench/（产品代码 0；无 shell/proto 客户端）
-  tests/                         ⬜ 可执行 .man 测试程序 + 黄金样例 + 崩溃注入（外部 harness 驱动）
-  scripts/                       ⬜ check-boundaries / check-e5 / check-bootstrap / 打包 / 基准
-  docs/                          ⬜ 交付说明、迁移台账、实测记录、契约快照
-```
-
-**与 13/21 章目标路径的过渡映射**（D33/D34 落地后按目录；落地前按平铺）：
-
-| 13/21 章的目标路径 | 过渡期平铺文件（本章 §5） | 备注 |
-|---|---|---|
-| `src/build/*`、`src/proto/cli/*` | `src/cli.mans` + `src/ipc.mans` | 13 章落点表的 `.rs` 后缀属历史 bootstrap 形态（B 期已取消；§3.5.3 注） |
-| `src/toolchain/*` | `src/procman.mans` | 探测状态机 `NotFound/ProbeFailed/Outdated/Okay` |
-| `src/terminal/*` | `src/term.mans` + `src/plat_term.mans` | pty/ConPTY 原语在平台层，VT 子集在服务层 |
-| `src/tasks/`、`src/format/`、`src/pkg/` | `src/cli.mans` | 同一个任务系统，不拆三个文件 |
-| `src/lsp/*`、`src/dap/*` | `src/lsp.mans`、`src/dap.mans` | — |
-
-**为什么没有 `src/core/` 子目录**：Man v1 的 `.mans` 只从主文件同目录加载且不递归（07 章 §4.2），`mod` 未实现（05 章 §3.12）。目录化要等 **D33（workspace）+ D34（真库索引）**——两决策已定案通过（19 章 §2.3），实现 ⬜。在此之前，"模块"靠**文件+名字前缀**表达（§3.5.3）。
-
 ## 6. 验收与测试
 
 | 编号 | 测试 | 方法 | 期望 |
@@ -568,49 +387,8 @@ Man编辑器开发/
 
 **验收节奏**：ET-05-01/02/03/09/11 每阶段都跑（E0 起）；ET-05-08 在每次对拍时跑；ET-05-04/05/06/07/10 只在 E5 门禁跑。
 
-## 7. 状态
 
-> 本章的"能力状态"**不手写数字**：语言侧一律引用 `status/manifest.json` + 语言文档 14/17/18/21/22 章（校准日 **2026-12-14**）；表内只写"是否有对应缺口/是否已实现"的定性判断。
+> 📦 **D508 归档**：本章 「5. 实现落点（目标形态，全部 ⬜）」；「7. 状态」；「8. 开放问题（OQ，章前缀；由 22 章收口，语言缺口登记 21 章）」；「9. 交叉引用」；「3.8 bootstrap 迁移清单」 已移出正文，原文见备份 `C:\Users\20823\Desktop\Man大文件\token-slim-2027-01-01\Man编辑器开发\设计文档\05-Man实现策略与bootstrap迁移.md`；定位见 `设计文档\archive\token-slim-2027-01-01\INDEX.md`。正文规范/验收要求不变。
 
-| 项 | 状态 | 证据 |
-|---|---|---|
-| 本章设计（策略/规范/迁移/FFI） | 🟡 2026-12-14 收口 | 待评审；无实现 |
-| 编辑器源码（Man） | ⬜ | 仓库只有 `AGENTS.md`（以仓库实测为准） |
-| `bootstrap/` | ⬜ | 不存在；只允许 mock/probe/夹具/benchmark |
-| L8 核心（`String`/`Vec`/切片/`Result`/`?`/原子/分配器/`#[no_alloc]`） | 🟡 核心 v1 已落地（整阶段未收口） | 以 status + 语言 14/17 章为准 |
-| L9 核心（函数指针/`dyn Trait`/`dyn Fn`/捕获闭包/trait/impl） | 🟡 核心已收口 | 以 status + 语言 14 章为准 |
-| `#[no_alloc]` 检查 | ✅ 已实现 | 以 status + 语言 18 章属性表为准 |
-| `#[cfg]` / feature / `no_std` 开关 | ⬜ 未实现 | GAP-20 邻项 |
-| `#[no_mangle]` | ✅ 已实现 | 以 status + 语言 18 章为准 |
-| `#[link]`/原生链接（`#[link_section]` 等） | ⬜ 未做 | GAP-10/20 |
-| `#[unsafe(reason)]` + `lanc audit unsafe` | ✅ | 语言 14 章 §3.8.3 语义（以 status 为准） |
-| `#[domain(user)]`（函数级） | 🟡 以 status + 语言 10 章 §4.6 为准 | — |
-| 测试框架（`#[test]`） | ⛔ v1；**`lanc test` 不存在** | 外部 harness：可执行 `.man` 程序 + 脚本断言 |
-| man-ui U1/U2 | ⬜ 无源码、未开工；core 必须 portable/no_std；host backend 需 GL-08 | man-ui v1.1 清单（2026-12-14） |
-| host std/allocator/`Region`/`PlatformSpec` | ⬜ 规范已写、实现全 ⬜ | GAP-20（24 章） |
-| 线程/Send/Sync/内存模型 | ⬜ 规范已写、实现全 ⬜ | GAP-03（23 章） |
 
-## 8. 开放问题（OQ，章前缀；由 22 章收口，语言缺口登记 21 章）
-
-| 编号 | 问题 | 影响 | 建议 |
-|---|---|---|---|
-| `EOQ-05-01` | **JSON 库缺口**：LSP/DAP/CLI 全靠 JSON，语言侧当前无 JSON 契约 | 协议客户端全部阻塞 | ① 语言侧补 JSON 契约（映射到 GAP-20 / 21 章，推荐）；② 编辑器自带 `.mans` JSON 实现并评审"这不是绕缺口" |
-| `EOQ-05-02` | ~~`impl`/`trait`/方法落在 L8 还是 L9~~ | 端口抽象/backend 形态 | **已关闭（2026-12-14）**：L9 核心已收口（trait/impl/方法/`dyn` 均可用，以 status 为准） |
-| `EOQ-05-03` | 语言侧 FFI 契约仍不完整：`#[link]`/link flags/import lib 未做（GAP-10/20）、`#[cfg]` 未实现、用户泛型未做（GAP-05）；函数指针/`&dyn` 已可用 | 平台层能否自己碰 OS | 编辑器侧目标零 FFI（**ED-32 建议值**，§3.9.1），OS 调用由 man-ui host backend 承担；若必须 FFI，先要语言侧原生链接契约 |
-| `EOQ-05-04` | `Drop`/RAII 仅部分（GL-04a：`drop(v)`/move/部分隐式 Drop 已落地；Drop trait/泛型 move/`panic=abort` 未做） | E5 稳定性（句柄/进程泄漏） | 列为 **E5 硬前置**：GL-04a 收口后验收；期间显式 `close` + 句柄清单审计 |
-| `EOQ-05-05` | `.mans` 平铺 + 前缀命名在"编辑器规模"（预计 >30 个逻辑模块）是否撑得住？需要 D33/D34 的实现 | 代码组织 | 先按 6 个 `.mans` 聚合（§5）；到 E5 前若 D33/D34 未落地，接受"单包大文件"并登记 |
-| `EOQ-05-06` | D39（user 域禁 unsafe）的**实现状态**需以 status + 语言 19 章为准（历史文档记录不一致） | §3.5.4 第 7 条的可行性 | 按"D39 定案、实现状态以 status 为准"设计；不依赖该差异（FFI shim 不标 domain）；21 章要求语言侧给准话 |
-| `EOQ-05-07` | man-ui U1/U2 **尚未开工**（无源码），E0/E5 均无法排期 | E0/E5 | 登记到 21 章并映射 **GL-08**；编辑器不自己写控件（ED-28） |
-| `EOQ-05-08` | 无测试框架（`#[test]` ⛔）且 **`lanc test` 不存在**：外部 harness 够不够？ | 回归成本 | 核心逻辑够用（可执行 `.man` + 脚本断言）；UI 走 display-list/场景哈希（07 章已改，不再以像素截图为主） |
-| `EOQ-05-09` | "脚本允许"的边界：PowerShell/Python 打包脚本算不算"核心残留"？ | E5 检查口径 | 只允许 `scripts/` 下且不参与运行期核心；§3.8.4 第 1/2 条已排除 `scripts/`/`tests/` 夹具 |
-
-## 9. 交叉引用
-
-**源文档**：§0.1（实现语言契约）、§0.2（源码边界）、§6（E0–E5 与"E5 是最终交付"）、§8（插件模型）、§10（依赖与顺序）、§11.1/§11.4（host/`lanc` 关系）、§13（风险：LSP 性能/WebView/UI 库不成熟）、§14（接手自检 16 条）。
-
-**本目录**：01（定位/成功标准）、02（AS 风格功能面）、03（架构/进程/线程）、04（IPC/协议）、06（man-ui 集成）、07（主题）、08（文本核心）、09（高亮）、10–13（导航/LSP/DAP/CLI）、14（项目/索引）、15（平台差异）、16（安装/doctor）、17（性能门）、18（测试）、19（安全/信任/插件）、20（路线图 E0–E5）、21（语言契约与缺口）、22（决策/OQ）、23（附录表）。
-
-**语言设计文档**（状态一律以 `status/manifest.json` + 语言文档为准，校准日 2026-12-14）：17 章 §3.2.14/§3.2.15（L8/L9 契约，现状见 status）、§3.4.3（E0–E5）、§3.6.2（冻结前置）；13 章 §13.3.5（RAII/Drop/无 GC）、§13.3.6（panic=abort）、§13.3.7-e（L5-format A–E）、§13.3.9（L8/L9/L10 契约）、§13.3.10/§13.4.6（C ABI）、§13.4.1（core/alloc/std）、§13.4.5（L8 集合契约）；12 章 §12.3.4（ABI/`extern "C"`/符号）；10 章 §3.7（域）、§3.8（unsafe 审计）、§4.6（属性）；07 章 §3.1.2/§4.2（`.mans` 拼接/非递归）；18 章 §5（属性表，当前实现状态以 status 为准）；19 章 §2.3（D23/D33/D34 定案）；**22 章 GAP-01..27**；**23 章（并发/内存模型）**；**24 章（平台契约/host std）**；14 章 §3.8.3（`lanc audit unsafe`）。
-
-<!-- END -->
-
+> 📦 **D508 归档**：本章 「1. 本章范围」；「2. 硬约束映射」 已移出正文，原文见备份 `C:\Users\20823\Desktop\Man大文件\token-slim-2027-01-01\Man编辑器开发\设计文档\05-Man实现策略与bootstrap迁移.md`；定位见 `设计文档\archive\token-slim-2027-01-01\INDEX.md`。正文规范/验收要求不变。

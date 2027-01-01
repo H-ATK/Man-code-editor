@@ -10,76 +10,6 @@
 
 ---
 
-## 1. 本章范围
-
-### 1.1 管什么
-
-| # | 内容 | 落点 |
-|---|---|---|
-| 1 | Host 矩阵：哪些 OS/架构是支持面、哪些是"后续"、哪些明确不做 | §3.1 |
-| 2 | 双平台**强制项清单**（做不到就算未交付的硬条） | §3.2 |
-| 3 | 逐项差异：每项给 Windows 行为 / Linux 行为 / 检测 / 适配 / 测试 | §3.3（`PD-01..PD-22`） |
-| 4 | 平台适配层：抽象接口、两套 backend、E0 起全 Man 与 `bootstrap/` 仅 mock/probe 的边界 | §3.4 |
-| 5 | "不写死 OS"的代码规则与可自动检查的禁用清单 | §3.5 |
-| 6 | 双平台验收矩阵（安装→打开 `.man`→`lanc` 检测→LSP 诊断→编辑→构建→卸载） | §5 |
-| 7 | CI 目标（Windows runner / Linux runner / 容器），含"当前无 CI"的事实 | §5.3 |
-| 8 | 已知限制与降级（无 `lanc`、无 WebView、字体缺失…） | §6 |
-
-### 1.2 不管什么
-
-| 不管 | 归属 |
-|---|---|
-| 安装包格式、签名、doctor 全表、升级策略 | **16 章**（本章只规定"安装后在两平台各自要做到什么"） |
-| 性能数字与质量门阈值 | **17 章**（本章只规定跨平台**可比性**：同一指标在两平台必须用同一口径测） |
-| LSP/DAP/CLI 协议字段 | **04 / 11 / 13 章**；语言侧 14 章 |
-| UI 控件、主题 token、编辑器视觉 | **06 / 07 / 09 章** |
-| `man-ui` 的 host backend 内部实现 | `Man应用ui库\`（HC-03：编辑器**不写**该目录，只依赖发布包） |
-| 语言侧在 Windows/Linux 的 host 支持面 | 语言文档 14 章 §3.9.1（本章只引结论） |
-
-### 1.3 与源文档的对应
-
-§11.1 Host 平台 → §3.1（支持面 + 交付批次 + 设计约束）；§11.2 的 6 条差异 → §3.3 的 22 项 `PD-*`（每项强制 5 字段）；
-
----
-
-## 2. 硬约束映射
-
-### 2.1 本章承接的硬约束
-
-| 硬约束 | 本章怎么落地 | 违反长什么样 |
-|---|---|---|
-| **HC-04 双平台** | `PD-01..PD-22` 每项都有适配点 + 测试项；§6.1 验收矩阵两平台各跑一遍 | 代码里出现 `if cfg!(windows)` 分支但 Linux 分支未实现/未测 |
-| **HC-01 编译器不绑定** | 平台层只负责**找到并启动** `lanc` 进程；不得为跨平台而链接编译器或读其内部 | 为解决"找不到 LLVM"而链 `l-*` crate |
-| **HC-02 最终 Man 实现** | 平台适配层**只由 Man 实现**（E0 起）；`bootstrap/` 只允许 mock/probe/夹具/一次性 benchmark，**不提供 PAL 产品实现** | 用 `bootstrap/` 的 Rust PAL 顶替产品路径（Gate-E 失败） |
-| **HC-03 UI 用 man-ui** | 窗口/输入/渲染/DPI 的**平台差异归 `man-ui` host backend**；编辑器只在"适配层接口"里消费 | 编辑器自己写 Win32/wlroots 调用 |
-| **HC-09 源码边界** | 平台层不复制 `Man应用ui库\` 或编译器源码；不做 `../` 路径依赖 | `use ../ui/...`、junction |
-| **HC-11 无遥测/默认离线** | 平台探测**纯本地**；不联网探版本 | 启动时请求检查更新 |
-| **HC-12 无 WebView 核心** | 任何阶段都不依赖 WebView2/WebKitGTK（Tauri/WebView 路线已由 D72 取消，只作历史记录）；`bootstrap/` 仅 mock/probe | 发布/交付里有 `webview2.dll`/WebKitGTK 依赖 |
-
-### 2.2 事实基线（语言侧 + 编辑器侧，别混用）
-
-| 项 | 现状 | 证据 | 等级 |
-|---|---|---|---|
-| 编辑器源码 | **无**（目录只有 `AGENTS.md`） | `Get-ChildItem Man编辑器开发` 仅 1 文件 | L2 ✅ 已核实 |
-| 编辑器 CI | **无**（无 `.github`，无 CI 配置；仓库连源码都没有） | 目录列举 | L2 ✅ |
-| `lanc` 编译驱动/`--check`/`--emit-ir`/`--diag-format json` | ✅ 有 | 语言 14 章 §3.1–§3.4；`crates/lanc/tests/{cli,checks}.rs` | L1（21 章有实测） |
-| `lanc lsp`（stdio JSON-RPC、publishDiagnostics） | ✅ 有（能力子集，见 11 章对齐） | 语言 14 章 §3.6；`checks.rs::lsp_publishes_diagnostics_on_did_open` | L1 |
-| `lanc edit` / `lanc fmt` / `lanc pkg lock\|verify` / `lanc audit unsafe` | ✅ 有 | AGENTS §进度（L6b/L6d/L6e） | L1 |
-| `lanc --version` / `lanc doctor` / `lanc env --json` / `lanc target` / `lanc dap` / `lanc doc` | ✅ 已实现（以 `status/manifest.json` + 语言 14/21 章为准，校准日 2026-12-14；`dap` 仅 Windows x64） | 语言 14 章 §3.8/§3.9/§3.10；21 章实测 | L1 |
-| CLI 校验 | ⚠️ **GAP-16**：未知 flag/`--target bogus` 被**静默接受**；无 triple 白名单/Tier 表 | 语言 22 章 GAP-16（2026-12-14 实测） | L1 |
-| 语言仓库 `dist/` | 🟡 **有安装/打包骨架**：Linux `install.sh`（D61 manifest/`--uninstall`）、Windows `install.ps1`/Inno、deb 产物、安装快照 smoke；**full 自包含包未完成、干净 Windows VM 未做** | `status/manifest.json` `gates.install`；语言 14 章 §3.9 | L2 ✅（校准 2026-12-14；不手写当前值） |
-| 语言仓库 `.github` | 🟡 workflows 文本存在（CI 矩阵），**未在 GitHub 实跑** | `status/manifest.json` `gates.ci` | L2 ✅ |
-| 语言侧测试组织 | `crates/lanc/tests/{boot,checks,cli,fmt,interrupts,qemu,usermode}.rs` + `fixtures/` | 目录列举 | L2 ✅ |
-| 语言侧脚本 | `scripts/{check.cmd,check.ps1,bench.ps1,measure.ps1,boot-m3.ps1,vf_exp.ps1,vf_exp2.ps1}` | 目录列举 | L2 ✅ |
-| 语言侧基准 | 22 对 `bench/*.man`+`*.c`，基线 `bench/baseline/windows-amd64.json` | 目录列举；语言 15 章 §4.5 | L2 ✅ |
-| Windows arm64 / Linux aarch64 上的 `lanc` 实测 | ⬜ 无证据 | 无对应基线 JSON、无 CI | L3 ⚠️ |
-
-> **口径纪律**：上表 ✅/🟡 只按 `status/manifest.json` + 语言 14/21 章（校准日 2026-12-14），⬜ 项不得写成"已有"。
-> 检测通道 `lanc --version --json` / `lanc env --json` 已存在，但 **GAP-16：CLI 对未知 flag/target 无校验**——检测设计
-> **不得**用"退出码 0"证明参数/版本合法，必须按输出字段自校验，并与编辑器内置 target 白名单对账（§4.2）。
-
----
-
 ## 3. 规范正文
 
 ### 3.1 Host 矩阵与支持边界
@@ -457,33 +387,6 @@ Man编辑器开发/
 
 ---
 
-## 5. 实现落点（Man 目标模块，全部 ⬜）
-
-> 编辑器仓库当前**无源码**，下表是"实现者应该新建什么"的清单，不是现状。每个模块给出**职责 / 依赖 / 对应差异项 / 验收项**。
-
-| 模块（Man 目标路径） | 职责 | 对应差异项 | 验收 |
-|---|---|---|---|
-| `man-ide/pal/api/path.man` | Path 值类型、join/normalize/display/kind、`same_file` | `PD-01..PD-06` | `ET-15-01..08` |
-| `man-ide/pal/api/fs.man` | stat/read/atomic write/mkdir/remove/trash | `PD-04`、`PD-06`、`PD-19` | `ET-15-04/08/35` |
-| `man-ide/pal/api/text_io.man` | 编码/BOM/换行嗅探（**只嗅探不决策**，决策在文本层） | `PD-07`、`PD-08` | `ET-15-09..13` |
-| `man-ide/pal/api/watch.man` | 监听接口、事件模型（保序/合并/丢则全扫）、去抖 | `PD-10`、`XP-10` | `ET-15-19`、`ET-15-43` |
-| `man-ide/pal/api/process.man` | `resolve_lanc`、spawn（数组）、kill_tree、exec_capture、退出码映射 | `PD-10`、`PD-11` | `ET-15-16..20` |
-| `man-ide/pal/api/env.man` | 白名单环境、PATH 解析、locale、time | `PD-13`、`PD-21` | `ET-15-23..24/39` |
-| `man-ide/pal/api/integration.man` | 剪贴板、单实例、文件关联、通知、无障碍注入点 | `PD-18`、`PD-20`、`PD-22` | `ET-15-33..38/41` |
-| `man-ide/pal/win/*.man` | Win32 实现（RDCW、Job Object、named pipe、HKCU、CF_*、IMM/TSF 由 man-ui 提供） | 全部 Win 列 | 两平台矩阵 |
-| `man-ide/pal/linux/*.man` | Linux 实现（inotify、setsid、UDS/flock、.desktop、XDG、fcitx/ibus 由 man-ui 提供） | 全部 Linux 列 | 两平台矩阵 |
-| `man-ide/core/text/encoding.man` | BOM/编码/换行的**决策**与"保存不改写"不变量 | `PD-07`、`PD-08` | `ET-15-09..13` |
-| `man-ide/core/text/column.man` | UTF-16 列 ↔ 字符簇 ↔ 显示宽度（唯一转换点） | `PD-09` | `ET-15-14/15` |
-| `man-ide/core/project/watch_service.man` | 监听 → 索引/项目树失效 → 重扫策略 | `XP-10` | `ET-15-43` |
-| `man-ide/ui/terminal.man` | PTY 客户端、shell 探测、CJK 宽度 | `PD-12` | `ET-15-21/22` |
-| `man-ide/tools/lint_platform.man` | §3.5.2 禁用清单检查 | `XP-08`、`XP-09` | CI 必过 |
-| `tests/mocks/` + `bootstrap/`（仅 mock/probe） | 协议 mock、探针、夹具、一次性 benchmark；**无 PAL 产品实现** | — | Gate-E 检查：bootstrap 出现产品代码 = 失败 |
-
-> 落地顺序（对应 20 章）：E0 `path`/`fs`/`process`/`text_io`/`lint_platform`（先把"不写死"钉住）→ E1 `watch`/`column`/`env`
-> → E2 `kill_tree`/退出码/`terminal` → E3 `integration`（随安装包验收）→ E4 `a11y`/`caps()` 全量。
-
----
-
 ## 6. 验收
 
 ### 6.1 双平台验收矩阵（每格都要有记录，不允许"应该没问题"）
@@ -587,65 +490,8 @@ Man编辑器开发/
 
 ---
 
-## 8. 状态
 
-| 部分 | 状态 | 说明 |
-|---|---|---|
-| Host 矩阵与边界（§3.1） | 🟡 设计已定 | 目标；第二批 arm64 无实测 |
-| 双平台强制项（§3.2） | 🟡 设计已定 | `XP-01..XP-12` 全部待实现 |
-| 逐项差异（§3.3） | 🟡 设计已定 | 22 项五字段填满；无一项有实现 |
-| PAL 接口（§3.4.2） | ⬜ 目标 | 只有伪签名；Man 版不存在（**不设 Rust 产品版**；bootstrap 仅 mock/probe） |
-| 不写死规则 + lint（§3.5） | ⬜ 目标 | lint 工具未建 |
-| 实现落点（§5） | ⬜ 目标 | 仓库无源码 |
-| 双平台验收（§6.1/6.2） | ⬜ 目标 | 43 项全部未跑 |
-| CI（§6.3） | ⬜ 无 | 编辑器无 CI；语言侧 workflows 文本存在但未实跑（status/manifest `gates.ci`） |
-| 已知限制/降级（§7） | 🟡 设计已定 | 依赖 `lanc` 现状（`--version`/`env` 已实现；**GAP-16 无校验**，探测需自校验） |
+> 📦 **D508 归档**：本章 「5. 实现落点（Man 目标模块，全部 ⬜）」；「8. 状态」；「9. 开放问题（`EOQ-15-*`）」；「10. 交叉引用」 已移出正文，原文见备份 `C:\Users\20823\Desktop\Man大文件\token-slim-2027-01-01\Man编辑器开发\设计文档\15-跨平台WindowsLinux.md`；定位见 `设计文档\archive\token-slim-2027-01-01\INDEX.md`。正文规范/验收要求不变。
 
-**本章完成度结论**：设计层面可照着实现（接口/差异/验收都给全）；**实现层面 0%**，因为仓库还没有一行源码。
-任何"双平台已支持"的说法在 Gate-E/E5 之前都不成立。
 
----
-
-## 9. 开放问题（`EOQ-15-*`）
-
-| # | 问题 | 影响 | 暂定处理 |
-|---|---|---|---|
-| `EOQ-15-01` | `resolve_lanc` 第 6 步用哪个版本通道？ | 检测可靠性 | 首选 `--version --json`（✅ 已实现，校准 2026-12-14），`env --json` 次之、`--check` 兜底；**GAP-16 未关闭前不得把退出码当合法性证据**（登记 21 章） |
-| `EOQ-15-02` | Windows arm64 / Linux aarch64 何时进验收矩阵？ | 交付承诺 | 第二批；但 lint 与抽象从 day1 生效 |
-| `EOQ-15-03` | Wayland 全局快捷键（若无 portal）是否算必需？ | 交互完整性 | 不算必需；降级并提示，登记 22 章 |
-| `EOQ-15-04` | 是否支持 WSL 里的 `lanc`（Windows 编辑器 + Linux 工具链）？ | 开发体验 | 暂不支持；跨 OS 子进程会破坏路径/进程语义，明确写"不做" |
-| `EOQ-15-05` | 网络盘（UNC/挂载）默认只读是否过严？ | 企业用户 | 默认只读 + 可显式信任（19 章工作区信任） |
-| `EOQ-15-06` | 混合换行文件是否提供"一键统一"？ | 数据安全 | 提供命令但**默认不改**，且预览 diff |
-| `EOQ-15-07` | `same_file` 在网络盘/子系统上不可靠时怎么办？ | 去重正确性 | 退化为"规范化路径字符串 + 大小写规则"，并提示 |
-| `EOQ-15-08` | 终端是否要支持"远程 shell"（SSH）？ | 范围 | E4 后再议；与"远程开发"（19 章显式开启）绑定 |
-
----
-
-## 10. 交叉引用
-
-| 章 | 关系 |
-|---|---|
-| 01 定位/原则 | 平台边界与"不做 macOS"的产品口径 |
-| 03 架构与进程模型 | PAL 在分层中的位置；子进程归属 |
-| 04 协议隔离与 IPC | 子进程生命周期与 `kill_tree` 的调用方 |
-| 05 Man 实现策略 | PAL 的 Man 编码规范、`bootstrap/` 仅 mock/probe 的边界 |
-| 06 UI 与 man-ui | 窗口/输入/渲染/DPI/IME/字体由 `man-ui` host backend 提供，本章只给边界 |
-| 08 文本编辑核心 | 编码/BOM/CRLF/UTF-16 列的**所有权**在文本层，本章只给平台事实 |
-| 11 LSP 客户端 | 列号口径、诊断跳转、`lanc lsp` 启动 |
-| 13 CLI/构建运行 | 子进程、退出码、终端 |
-| 14 项目模型/文件系统/索引 | 监听、忽略规则、网络盘、符号链接 |
-| **16 安装/发布/升级** | 本章 §6 的安装/卸载步骤由 16 章的产物与 doctor 落实 |
-| **17 性能/质量门** | 两平台同一 `EP-*` 指标与阈值；跨平台可比性 |
-| **18 测试策略** | `ET-15-*` 归入 18 章的四层测试；黄金截图的字体/DPI 稳定性 |
-| **19 安全/隐私** | 路径逃逸、符号链接、UNC 信任、环境变量脱敏、无全局钩子 |
-| 20 路线图 | E0–E5 与"第二批 arm64"的排期；E0 起全 Man |
-| 21 语言契约 | GAP-16（CLI 无校验）登记；`lanc --version`/`env --json` 已实现 |
-| 22 风险/OQ | `EOQ-15-*` 汇总裁决；GAP-03/12/20 映射 |
-| 23 附录 | 平台差异速查、命令双写法、配置键 |
-| 语言 24 章 host std | 文件/目录/进程/线程/时间最小 API（GAP-20/GL-08；`fs.watch` 不在其中 → `MU-REQ-WATCH`，见 14 章） |
-| 语言 23 章并发 | 监听/索引后台线程依赖 GAP-03（⬜） |
-| 语言 22 章 GAP-16 | CLI/target 无校验，检测必须自校验（§4.2） |
-
-> 语言侧引用：`Man语言开发\设计文档/14-工具链与发布安装.md` §3.9.1（host/target 边界）、§3.9.9（doctor 全表，已实现）、
-> §3.10.2（CI 矩阵文本，未实跑）、§3.8.4（`env --json`，已实现；GAP-16 无校验）；`21-实测记录` §2.5（UTF-16 列/0 基行列）。
-
+> 📦 **D508 归档**：本章 「1. 本章范围」；「2. 硬约束映射」 已移出正文，原文见备份 `C:\Users\20823\Desktop\Man大文件\token-slim-2027-01-01\Man编辑器开发\设计文档\15-跨平台WindowsLinux.md`；定位见 `设计文档\archive\token-slim-2027-01-01\INDEX.md`。正文规范/验收要求不变。

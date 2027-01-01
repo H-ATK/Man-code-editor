@@ -16,59 +16,6 @@
 
 ---
 
-## 1. 本章范围
-
-### 1.1 本章管什么
-
-1. **`lanc` 调用契约**：可执行文件解析（PATH/`MAN_HOME`/`.exe`）、参数数组、工作目录、环境变量、退出码、stdout/stderr 通道。
-2. **Build/Run 配置模型**：目标形态、profile、路径、字段/默认值/UI 呈现。
-3. **构建执行**：命令构造（不拼 shell）、并发、取消、退出码→Problems、输出解析（JSON 优先）。
-4. **工具窗口联动**：Build/Problems/Console/Run。
-5. **构建/增量现状**：单文件 ✅、包级 `lanc build` ✅、**无增量/缓存**（语言侧 GAP-11）。
-6. **Terminal**：PTY、shell 选择、ANSI、cwd 跟随、多 tab。
-7. **任务系统**：模板 + 自定义任务 + 输出/退出码。
-8. **格式化**：`lanc fmt` 兜底 vs LSP formatting（⬜）。
-9. **包管理 UI**：`mans.toml`/`mans.lock` 只读展示 + `lanc pkg` 调用。
-11. **版本协商与缺失提示**；`lanc env --json` 契约（✅ 已实现，10 字段）。
-12. 测试（CLI mock / 真实 `lanc` / 退出码矩阵 / 缺失场景）。
-
-### 1.2 本章不管什么
-
-| 不管 | 归谁 | 理由 |
-|---|---|---|
-| LSP 协议本身 | 11 章 | 本章只在"保存/格式化"处引用 |
-| DAP / 调试器 | 12 章 | 本章只提供产物形态 |
-| 项目模型/文件监听/索引 | 14 章 | 本章只用它给的源文件列表与 manifest |
-| 安装包/doctor/升级 | 16 章 | 本章只写"检测到缺失时怎么提示" |
-| 终端控件/ANSI 渲染细节 | 06/07 章 | 本章只写进程/PTY 与行为 |
-| 语言语义/诊断码含义 | 语言文档 03/18 章 | 编辑器只显示 |
-
-### 1.3 一条总规则（贯穿全章）
-
-```text
-编辑器永远不"猜" lanc 的行为：
-  ├─ 只用 14 章列出的参数（未列出的 = 不支持，不试）
-  ├─ 永远显式 -o（默认产物落在临时目录，14 章 §3.3.1）
-  ├─ 永远只传一个源文件（多输入后者覆盖前者且不报错，14 章 §3.1.4）
-  ├─ 永不拼 shell（参数数组 + 直接 CreateProcess/execvp）
-  └─ 诊断优先 --diag-format json（文本诊断无行列，21 章 M-05）
-```
-
----
-
-## 2. 硬约束映射
-
-| 硬约束 | 本章落地 | 检查点 |
-|---|---|---|
-| HC-01 编译器不绑定 | 只 `PATH` 调 `lanc`（子进程）；不 import crate、不读编译器源码 | 依赖清单；CI 的 `lanc` 版本矩阵 |
-| HC-02 最终 Man | `man-ide/src/build/`、`man-ide/src/terminal/`（目标路径，⬜） | E5 清单（05 章） |
-| HC-04 双平台 | `.exe` 后缀、`\`/`/`、CRLF、`pwsh`/`bash`/`zsh`/`fish`、ConPTY/`openpty` | 15 章矩阵 |
-| HC-08 版本化 | 能力探测（`lanc --version`/`env --json` ✅）+ 不做"版本号字符串比较"当唯一依据 | 启动日志 |
-| HC-11 无遥测 | `lanc` 与任务不联网；不自动更新 | 网络审计 |
-| HC-12 无 Electron | Terminal 用原生 PTY（06 章控件），不用 WebView 终端模拟 | 打包审计 |
-
----
-
 ## 3. `lanc` 调用契约
 
 ### 3.1 可执行文件解析
@@ -933,41 +880,6 @@ exit == 2  → "内部参数错误"（编辑器/配置 bug），**不**写进用
 
 ---
 
-## 14. 实现落点（Man 目标模块，全部 ⬜）
-
-| 模块（目标路径） | 职责 |
-|---|---|
-| `man-ide/src/build/lanc_path.rs` | 五步解析 + 路径校验（§3.1） |
-| `man-ide/src/build/probe.rs` | 能力探测（§3.2）+ 缓存 |
-| `man-ide/src/build/argv.rs` | 参数白名单 + 命令构造（§5.1） |
-| `man-ide/src/build/runner.rs` | spawn/PTY 无关的管道、并发、取消、进程树（§5.3） |
-| `man-ide/src/build/parse_json.rs` | JSON 诊断解析（花括号配平、字段校验） |
-| `man-ide/src/build/parse_human.rs` | human 兜底（只做整行匹配，§5.5） |
-| `man-ide/src/build/config.rs` | Build/Run 配置模型 + 校验（§4） |
-| `man-ide/src/build/output_path.rs` | 输出路径规则（§4.4） |
-| `man-ide/src/build/problems.rs` | 诊断合并/去重/归属（§5.4、§6.2） |
-| `man-ide/src/terminal/pty_win.rs` | ConPTY 封装（15 章） |
-| `man-ide/src/terminal/pty_unix.rs` | `openpty`+`fork` 封装 |
-| `man-ide/src/terminal/vt.rs` | ANSI/VT 子集状态机（§7.3） |
-| `man-ide/src/terminal/session.rs` | tab/尺寸/生命周期 |
-| `man-ide/src/tasks/` | 模板 + 自定义任务 + matcher（§8） |
-| `man-ide/src/format/` | `lanc fmt` 调用 + undo group（§9） |
-| `man-ide/src/pkg/` | manifest/lock 只读展示 + `pkg` 调用（§10） |
-| `man-ide/src/toolchain/` | `NotFound/ProbeFailed/Outdated/Okay` 状态机（§12） |
-| `man-ide/tests/mock_lanc.rs` | Mock CLI + ET-13-* |
-| `man-ide/tests/real_lanc.rs` | 真实 `lanc` 集成（CI 有编译器时跑） |
-
-**实现顺序建议**：
-
-1. `lanc_path` + `probe` + `argv` + `runner`（能跑 `--check`）。
-2. `parse_json` + `problems` + Build/Problems 窗口（E0 的"看到定位诊断"）。
-3. `config` + `output_path`（E2 的构建/运行）。
-4. `format` + `pkg` + `tasks`（E2）。
-5. `terminal`（E2/E3；可与 2 并行）。
-6. `toolchain` 状态机（贯穿；先做 `NotFound`）。
-
----
-
 ## 15. 验收
 
 | 编号 | 验收项 | 依据 | 现状 |
@@ -991,68 +903,8 @@ exit == 2  → "内部参数错误"（编辑器/配置 bug），**不**写进用
 
 ---
 
-## 16. 状态
 
-| 部分 | 状态 | 说明 |
-|---|---|---|
-| CLI 契约（§3） | 🟡 | **语言侧 14 子命令已实现**（含 `build/run/env/doctor/new/target/doc/dap`）；编辑器侧 ⬜ |
-| Build/Run 配置（§4） | ⬜ | 字段表可直接实现；D70 profile 语义已对齐 |
-| 构建执行/解析（§5） | ⬜ | JSON 诊断契约 ✅ 可用；human 无位置 |
-| 构建粒度/增量（§5.6） | 🟡 | 单文件 + 包级 `lanc build` ✅；**无增量**（语言侧 GAP-11）；`lanc test` 不存在 |
-| Terminal（§7） | ⬜ | 依赖 06 章控件 |
-| 任务（§8） | ⬜ | 14 子命令可进模板；`lanc test` 不可 |
-| 格式化（§9） | 🟡 | `lanc fmt` ✅；LSP formatting ⬜（明确关闭） |
-| 包 UI（§10） | 🟡 | `pkg lock\|verify` ✅；工作区/edition ⬜ |
-| （§11） | ⬜ | `lanc build` 有、`--crate-type ` 无（整链仍不可达） |
-| 版本协商（§12） | 🟡 | `--version`/`env --json`/`doctor` ✅ 已实现；编辑器侧 ⬜ |
+> 📦 **D508 归档**：本章 「14. 实现落点（Man 目标模块，全部 ⬜）」；「16. 状态」；「17. 开放问题」；「18. 交叉引用」 已移出正文，原文见备份 `C:\Users\20823\Desktop\Man大文件\token-slim-2027-01-01\Man编辑器开发\设计文档\13-CLI、构建运行与任务系统.md`；定位见 `设计文档\archive\token-slim-2027-01-01\INDEX.md`。正文规范/验收要求不变。
 
----
 
-## 17. 开放问题
-
-| 编号 | 问题 | 影响 | 建议 |
-|---|---|---|---|
-| EOQ-13-01 | 包级 `lanc build` 已实现；何时支持多源文件/多入口？ | 多文件项目体验 | v1 包约定源固定 `src/main.man`；多入口是语言侧后续（GAP-11 邻项） |
-| EOQ-13-02 | `lanc --version`/`env --json` 字段冻结时间（已实现 schema=1） | 版本协商 | 与 1.0 冻结一起（14 章 §3.10.4）；字段只增不改 |
-| EOQ-13-03 | 输出路径默认 `out/` 是否要可配？ | 用户习惯 | 可配；默认 `out/` |
-| EOQ-13-04 | 构建诊断与 LSP 诊断的合并去重规则（同位置不同 code 怎么办） | Problems 噪音 | 都显示；构建诊断带 `[build]` 前缀（§5.4） |
-| EOQ-13-05 | 是否为 `lanc` 实现"官方 mock"（语言侧仓库提供） | 测试一致性 | 建议编辑器自建（语言侧 mock 会随实现漂移） |
-| EOQ-13-06 | Terminal 是否支持分屏/多窗格？ | 复杂度 | v1 只多 tab |
-| EOQ-13-07 | 任务系统是否允许非 `lanc` 命令（如 `git`）？ | 灵活性 vs 安全 | v1 只允许 `${lanc}` + 项目内可执行；`git` 走 Terminal |
-| EOQ-13-08 | `extraArgs` 是否彻底移除？ | 逃生口 vs 安全 | 建议 v1 移除（§4.1） |
-| EOQ-13-09 | 格式化是否在保存时默认开启？ | 用户体验/性能 | 默认**关**，用户显式开（避免每次保存多一次进程） |
-| EOQ-13-10 | 包面板是否要"新建包"向导（写 `mans.toml`）？ | 易用性 | v1 给模板 + 预览；`lanc new` 已实现，可复用其输出 |
-| EOQ-13-11 | `lanc edit` 是否要在编辑器里作为"降级编辑器"暴露？ | 冗余 | **不暴露**（编辑器自己就是编辑器） |
-
----
-
-## 18. 交叉引用
-
-| 章 | 关系 |
-|---|---|
-| 03 架构 | CLI 客户端在进程模型里的位置 |
-| 04 协议隔离与 IPC | 子进程框架/超时/取消/日志（本章复用） |
-| 05 Man 实现策略 | 模块布局、E5 清单 |
-| 06 UI 框架 | Build/Problems/Console/Terminal 控件 |
-| 07 主题 | Console 双流配色、ANSI 色板 |
-| 08 文本编辑 | 保存、undo group、UTF-16/CRLF |
-| 10 导航与 Problems | 诊断合并、跳转、快速修复 |
-| 11 LSP | 保存时诊断、LSP 格式化（⬜） |
-| 12 DAP | 产物形态 → launch 方式 |
-| 14 项目模型 | 源文件列表、manifest、文件监听 |
-| 15 跨平台 | 路径/换行/PTY/shell 差异 |
-| 16 安装 | `lanc` 检测、安装引导、doctor |
-| 17 性能 | 构建并发/输出上限/启动时间 |
-| 18 测试 | mock 规范、CI 矩阵 |
-| 19 安全 | 工作区信任、命令确认、终端 |
-| 20 路线图 | E0/E2 阶段与语言侧 L6b/L6e/L7p |
-| 21 契约 | 本章 §3 的 CLI 清单 = 语言侧稳定契约（14 子命令已实现；缺口见 GAP-11/16/20 邻项） |
-| 22 风险/OQ | EOQ-13-* |
-| 23 附录 | 命令 ID、快捷键、CLI 参数速查 |
-
-**语言文档**：14 章（CLI 逐参数/退出码/输出通道/fmt/pkg/env/安装）、18 章 §8（CLI 总表；14 子命令）、21 章 §2.5（诊断格式实测）、22 章 GAP 台账（GAP-11/16/20）、11 章（`--run` 退出码与 panic 语义）。
-
----
-
-> **本章一句话**：`lanc` 已有 **14 子命令**（含包级 `build/run`、`-g`、`env/doctor/version`、`dap`），但边界很硬——单入口 `src/main.man`、**无增量**（GAP-11）、未知 flag 静默接受（GAP-16）、**没有 `lanc test`**；编辑器的价值在于**把这些边界一条条变成用户看得见的按钮状态与提示**，而不是替编译器补一套构建系统。
-
+> 📦 **D508 归档**：本章 「1. 本章范围」；「2. 硬约束映射」 已移出正文，原文见备份 `C:\Users\20823\Desktop\Man大文件\token-slim-2027-01-01\Man编辑器开发\设计文档\13-CLI、构建运行与任务系统.md`；定位见 `设计文档\archive\token-slim-2027-01-01\INDEX.md`。正文规范/验收要求不变。

@@ -20,54 +20,6 @@
 | 下游依赖 | 09（高亮与语义着色）、10（导航/补全/检查）、11（LSP 客户端）、13（CLI/构建/终端）、17（性能门）、18（测试策略） |
 | 平台 | Windows x86_64 + Linux x86_64 优先（单平台优先，见 25 章）；arm64 后置；**macOS 不做** |
 
-## 1. 本章范围
-
-### 1.1 管什么
-
-1. **窗口与分区**：根窗口分区、可拖拽分割、浮动窗口、dock、全屏/聚焦模式、多窗口。
-2. **控件契约**：编辑器从 `man-ui` 需要哪些控件、每个控件的 API 形态/事件/性能要求（§3.5）。
-3. **输入与文本**：键盘事件模型、IME/输入法组合、剪贴板、拖放、鼠标/触控板、焦点管理、Tab 导航、无障碍。
-4. **渲染**：60fps 预算、脏矩形、字体回退、DPI 100%–300%、主题热更新、动画最小化。
-5. **编辑器专用控件**：代码编辑面、gutter、折叠、选区/多光标、minimap、diff、搜索替换、问题列表、终端、大纲/面包屑、状态栏、**函数定位条（27 章；每页必备）**。
-6. **交互模式**：键盘优先、命令面板、可配置快捷键、双击/拖拽、上下文菜单、拖文件打开。
-7. **Man-only 终态**：E0 起无引导壳；E5 后无 WebView/Rust/TS 核心残留（§3.10）。
-
-### 1.2 不管什么
-
-| 不管 | 归谁 | 理由 |
-|---|---|---|
-| 具体颜色/字号/图标像素值 | 07 章（只做 AS 映射与使用说明；**token API/默认值归 man-ui**） | 本章只给"需要哪些 token 角色"，取值以 man-ui 发布物为准 |
-| 文本数据结构（rope/piece table/undo） | 08 章 | UI 只消费"按行取文本 + 变更通知" |
-| 协议报文（LSP/DAP/CLI 字段） | 11/12/13 章 | UI 只订阅"诊断/符号/任务状态"的模型化事件 |
-| `man-ui` 内部实现 | U1/U2（`Man应用ui库\`） | HC-03；编辑器只提需求、只用发布物 |
-| 高亮算法与语义 token 映射 | 09 章 | 本章只留"编辑面需要哪种装饰层"接口 |
-| 安装器/更新 | 16 章 | — |
-
-### 1.3 术语
-
-| 术语 | 含义 |
-|---|---|
-| **zone（区）** | 根窗口的四个停靠区：`LEFT` / `RIGHT` / `BOTTOM` / `CENTER` |
-| **panel（面板）** | 一个工具窗口实例（Project/Structure/Problems/…），有 id、标题、图标、zone、可见性 |
-| **toolbar（工具条）** | 编辑器顶部/工具窗标题栏的一行按钮；只用图标 + tooltip |
-| **编辑器面（editor surface）** | 承载文本的控件；一个 tab 一个实例（或共享池复用） |
-| **命令（command）** | 有稳定 id 的可执行动作（例：`tool.format`，命令 ID 以 23 章表为准）；快捷键/菜单/命令面板都指向它 |
-| **焦点 owner** | 当前唯一接收键盘事件的控件；`focus ring` 只画在 owner 上 |
-
-## 2. 硬约束映射
-
-| HC | 本章落点 | 违反样子 |
-|---|---|---|
-| HC-02 最终 Man 写核心+UI | §3.1 分层、§3.10 Man-only 终态；E0 起 UI 层就是 Man + man-ui，`bootstrap/` 只有 mock/probe/夹具/benchmark | 把 Tauri/WebView 壳当产品路径；E5 只换样式不换实现 |
-| HC-03 UI 用 man-ui | §3.5 需求清单（只提需求）、§5 落点（`man-ide` 只依赖发布物） | 在编辑器里复制一份 `Man应用ui库\` 的控件源码 |
-| HC-04 双平台 | §3.6 IME/剪贴板/拖放分平台、§3.7 DPI/字体、§3.8 终端 shell | 写死 `\` 分隔符、写死 Ctrl 快捷键、假设 `sh` |
-| HC-05 AS 风格 | §3.2 分区（左 Project/Structure、中 Editor、右 Inspections/Notifications、底 Tool Windows） | 做成 VS Code 那种左侧活动栏 + 侧边栏 |
-| HC-06 未使用灰→白 | §3.8 装饰层接口、§4.2 装饰事件；渲染规则在 07/09 章 | 编辑器在 UI 层做"变量没被用"的推断 |
-| HC-07 不自建语言分析 | §3.8 大纲/面包屑/折叠全部标"LSP 优先，词法兜底且标注启发式" | 为了面包屑在编辑器里写一个类型解析器 |
-| HC-12 不做 Electron 全家桶 | §3.10 无 WebView/Rust/TS 核心残留验收 | E5 之后仍留 Tauri 运行时 |
-| HC-08 协议版本化 | §3.10 Man-only 判据、§4.3 状态栏 `lanc`/LSP 版本字段 | UI 直接读 LSP 私有字段 |
-| **路线收口（决定书 §2）** | §3.10：E0 全 Man；Tauri 只历史；`bootstrap/` 仅 mock/probe/夹具/benchmark | 出现"E0 用 Tauri 演示壳"的许可 |
-
 ## 3. 规范正文
 
 ### 3.1 分层：谁画、谁算、谁管平台
@@ -198,63 +150,6 @@
 | `version_written_by` | string | 写盘者版本，便于排障 |
 
 **回退规则**：解析失败/字段缺失/尺寸越界（如 `size_pm > 800`）→ 用默认布局 + toast「窗口布局已重置」，**不阻塞启动**；未知字段忽略（前向兼容）；写入用"临时文件 + rename"（原子），崩溃不产生半截文件。
-
-### 3.5 应用+编辑器 UI 库依赖契约（编辑器侧需求清单；规范副本已合并至应用 UI 仓）
-
-> 2026-12-19 ED-52：以下 §3.5/§3.8 已合并到 `Man应用ui库\docs\editor-ui-requirements.md`（单一来源）；本处保留编辑器集成上下文；冲突以应用 UI 仓/规划清单为准；编辑器仓库不写 UI 库。
-> 2027-01-01 D497：**函数定位条**（27 章；MU-REQ-23/24）每个编辑器页面必备；完整交互/验收见 27 章；本节只保留挂载点。
-
-> **这些 API 现在不存在**：应用 UI 仓 `Man-ui-application` 尚无源码、U1/U2 未开工。本节是给 U1/U2 的**接口需求**（规范副本在应用 UI 仓），不是"已有能力"。
-> **校准依据（2026-12-14）**：`Man应用ui库\docs\Man应用ui库-开发规划清单.md` **v1.1**（U0–U5、MVP 控件、GL-08/GAP 校准）。里程碑：U0 契约（Gate-L 后）、U1 core（L8 核心 + GL-04a）、U2 文本/主题/输入/控件 + Win/Linux host backend（**GL-08**）。
-> **优先级（E0 全 Man 后重新锚定）**：**P0** = E0（M2 最小堡垒）前必须有；**P1** = E2 前；**P2** = E5 前（**最小 a11y 在 U2；完整 U5 按 D103 纳入 1.0、排在 Gate-E 后，不属 Gate-E；ED-53**）。**E0/U2 的前置是 GL-08（24 章）**——GL-08 未落地时 host backend 写不了，E0 不能开工。
-> **签名是"需求形态"**（Man 目标语法）：L8/L9 核心已收口（`String`/`Vec`/`impl`/`trait`/`&dyn`/函数指针/捕获闭包可用，以 status 为准），但**没有 `Box`、没有用户泛型（GAP-05）**——所以控件与数据源之间统一用 **arena + 稳定 ID**（`NodeId`/`RowId`/`TabId`）+ **函数指针/`&dyn`** 回调，不假设 `Box<dyn Fn>`/闭包式 provider。U1/U2 可以改名字，但**语义与事件必须覆盖**。
-> **token 单一源**：主题 token 的 API 与默认值归 man-ui（U2 `theme` 模块）；编辑器 07 章只做 AS 映射与使用说明，**不另建 loader**。
-
-#### 3.5.1 控件需求（MU-REQ-01..14）
-
-| 编号 | 控件 | 编辑器需要的 API 形态（建议） | 必须的事件 | 性能/约束 | 优先级 | 状态 |
-|---|---|---|---|---|---|---|
-| MU-REQ-01 | **布局容器** `ui::layout::DockLayout` | `new(spec: LayoutSpec)`；`apply(spec)`；`insert(zone, PanelId, pos)`；`remove(PanelId)`；`set_splitter(zone, pm: u16)`；`set_zone_size(zone, pm)`；`hover_target() -> Option<DropZone>` | `layout_changed{zone, size_pm}`、`splitter_drag_start/move/end`、`drop_preview{zone}` | 单次布局重算 ≤ **2ms**；拖动分割时每帧只重算受影响子树；100 个 panel 仍 ≤2ms | P0 | ⬜ |
-| MU-REQ-02 | **分割面板** `ui::layout::Split` | `new(axis, ratio_pm, min_a, min_b)`；`ratio()`；`set_ratio(pm)`；子控件 slot 两个 | `ratio_changed(pm)` | 4px 视觉 + 8px 命中区；拖动 60fps | P0 | ⬜ |
-| MU-REQ-03 | **标签页** `ui::tabs::TabStrip` | `add(TabId, title, icon, tooltip)`；`close(TabId)`；`set_modified(TabId, bool)`；`select(TabId)`；`reorder(from,to)`；`overflow_menu()`；支持拖出成浮动/分屏 | `tab_selected`、`tab_close_requested`（可否决：未保存）、`tab_reordered`、`tab_detached{pos}` | 200 个 tab 仍 ≤1ms 重排；tab 宽 80–240px 自适应，超出滚动 | P0 | ⬜ |
-| MU-REQ-04 | **树** `ui::tree::Tree` | 虚拟化：`set_rows(row_source: RowSource)`（**arena + 稳定 `RowId`**，按需查询；不持有 `Box`/闭包），数据源用 `&dyn RowSource` 或函数指针表；`expand/collapse(NodeId)`；`select`/`multi_select`；`scroll_to(NodeId)`；`filter(text)`；行内图标 + 右侧徽标（错误数） | `node_expanded`、`node_selected`、`node_activated`（双击/Enter）、`context_menu{node, pos}`、`filter_changed` | 10 万节点可展开（虚拟化，只实例化视口 ±20 行）；展开一帧 ≤4ms；**不允许**一次性 materialize 全树 | P0 | ⬜ |
-| MU-REQ-05 | **表格** `ui::table::Table` | 列定义（宽/对齐/排序）、行数据源（**arena + 稳定 `RowId`**，`&dyn TableSource`/函数指针）、单元格自定义绘制钩子（函数指针或命令 ID）、可编辑单元格、行选择、列宽拖动与持久化 | `sort_changed`、`cell_edited`、`row_activated`、`column_resized` | 1 万行 ≤1ms/帧；列宽拖动 60fps | P1 | ⬜ |
-| MU-REQ-06 | **文本输入（单行/多行）** | `text()`/`set_text`；光标/选区 API；`placeholder`；输入过滤（路径/数字）；`history`（命令面板用） | `text_changed`、`submit`、`cancel`、`selection_changed` | 击键 ≤2ms（单行）；支持 IME 组合（§3.6.2） | P0 | ⬜ |
-| MU-REQ-07 | **代码编辑面** `ui::code::Editor` | 见 §3.8.1（文本引擎由 08 章提供；控件只负责视口/绘制/命中/光标/装饰层；装饰数据用 arena + 稳定 ID + `&dyn` 查询，不用闭包存储） | `caret_moved`、`selection_changed`、`scroll`、`edit{range, text}`、`ime_*`、`context_menu` | 见 §3.7 帧预算；10 万行可滚动；**支持装饰层叠加**；**IME/60fps 依赖 GL-08 host backend** | P0 | ⬜ |
-| MU-REQ-08 | **菜单** `ui::menu::Menu` | 声明式：`MenuBar`（顶层项 + 子菜单 + 快捷键文本 + 勾选/禁用）；`ContextMenu` 同构；支持图标与分组分隔线 | `item_invoked(CommandId)`、`menu_opened`、`menu_closed` | 打开 ≤8ms（含快捷键文本布局）；键盘导航完备（↑↓←→/Enter/Esc/字母跳转） | P0 | ⬜ |
-| MU-REQ-09 | **对话框** `ui::dialog` | `message(kind, text, buttons) -> Choice`；`confirm`；`prompt`；`custom(node, size, modal)`；`progress{text, cancel}`；**非阻塞**（事件/Msg 返回；不持有闭包/`Box`） | `dialog_closed(choice)`、`dialog_cancelled` | 窗口级模态；`Esc` = 取消；焦点陷阱；打开 ≤16ms | P0 | ⬜ |
-| MU-REQ-10 | **toast** `ui::toast` | `show(kind, text, actions, timeout_ms)`；可堆叠（最多 5 条，超出合并计数）；位置右下；可手动关闭 | `toast_action(action_id)`、`toast_dismissed` | 出现/消失 ≤150ms；**不夺焦点**；同 key 合并（如"保存成功"连发只留一条） | P0 | ⬜ |
-| MU-REQ-11 | **tooltip** `ui::tooltip` | `set(node, text, shortcut)`；延迟 500ms；跟随键盘焦点；富文本（两行：说明 + 快捷键） | `tooltip_shown` | 显示 ≤8ms；不遮挡被指控件；屏幕边缘自动翻转 | P0 | ⬜ |
-| MU-REQ-12 | **滚动条** `ui::scroll` | 垂直/水平；`set_range(content, viewport, offset)`；`scroll_to`；平滑滚动开关；细条 8px/悬停 12px | `scroll{dx,dy}`、`scroll_end` | 滚动 60fps；**必须支持"滚动锚定"**（编辑时内容不跳） | P0 | ⬜ |
-| MU-REQ-13 | **状态栏** `ui::status::Bar` | `add_item(slot, widget)`；文本/图标/进度三种；点击触发命令；tooltip | `item_clicked(id)` | 更新 ≤1ms；**禁止**每帧重排（只在内容变化时） | P1 | ⬜ |
-| MU-REQ-14 | **dock / 浮动窗口** | 见 §3.3；`float(panel, rect)`、`dock(panel, zone, pos)`、`drag_preview(zone)` | `panel_docked`、`panel_floated`、`panel_closed` | 拖动 60fps；无闪烁（双缓冲） | P1 | ⬜ |
-
-#### 3.5.2 基础能力需求（MU-REQ-15..22）
-
-| 编号 | 能力 | 编辑器需要什么 | 约束 | 优先级 | 状态 |
-|---|---|---|---|---|---|
-| MU-REQ-15 | **主题/样式** | token 表注入（`Theme` 对象）+ `theme_changed` 事件；按 token 取色/字号/间距；**不重启热切换** | 切换 ≤50ms；见 07 章 | P0 | ⬜ |
-| MU-REQ-16 | **图标** | 按 `IconId` + 尺寸（16/20/24）+ 状态（normal/hover/selected/disabled）取图标；单色图标可染 `ui.icon.fg` | 无平台图标依赖（HC：不用 shell32/GTK theme icon）；见 07 §3.8 | P0 | ⬜ |
-| MU-REQ-17 | **绘制原语** | 矩形/圆角/线/文本 run/图片/裁剪/透明度；**设备像素对齐**；离屏缓冲 | 一次 `paint` 回调内完成，别在绘制里分配 | P0 | ⬜ |
-| MU-REQ-18 | **字体/文本布局** | 字体栈加载、按 run 断行、CJK 回退、字形缓存、`measure(text)`、`caret_rect` | 首帧字体加载 ≤50ms；见 §3.7.3 | P0 | ⬜ |
-| MU-REQ-19 | **剪贴板** | 读/写 text/plain（UTF-8 与平台换行转换）；变更通知（外部复制影响 Paste 可用态） | 大文本 10MB 不阻塞 UI（异步） | P1 | ⬜ |
-| MU-REQ-20 | **IME** | 组合事件 + preedit 文本 + caret 屏幕矩形 + 候选窗定位；平台后端封装（Windows IMM32/TSF、Linux fcitx/ibus）；**host backend 依赖 GL-08** | 见 §3.6.2；**必须**能取消组合（`Esc`）；**中文 IME 是 U2 P0 门**（man-ui v1.1） | P0 | ⬜ |
-| MU-REQ-21 | **拖放** | 窗口级 drop target（文件/文本/内部 drag payload）；拖拽源（tab/panel/文本） | Windows OLE `IDropTarget`；X11 XDND；Wayland `wl_data_device` | P1 | ⬜ |
-| MU-REQ-22 | **无障碍** | 角色/名字/状态/动作暴露（UIA / AT-SPI2）；焦点顺序；屏幕阅读器播报 API | 见 §3.6.8；**E5 前必须有**（HC-04 的"无障碍"）；**最小集 U2 为 Gate-E E5 要求；完整版 U5 后置 Gate-E 后（ED-53）** | P1（最小）/P2（完整） | ⬜ |
-
-#### 3.5.3 对 man-ui 的**非功能**要求
-
-| # | 要求 | 判据 |
-|---|---|---|
-| N-1 | 控件**不得**直接读全局状态/单例 | 所有输入走参数或注入的 `Context`；否则多窗口/测试不可行 |
-| N-2 | 控件**不得**在 `paint` 里分配堆内存 | code review + 分配计数断点（E5 后） |
-| N-3 | 事件处理**不得**阻塞 >8ms | 超时日志 + 采样断言（§3.7 表） |
-| N-4 | 所有尺寸用**逻辑像素**，绘制前统一乘 scale | DPI 测试（§6） |
-| N-5 | API 版本化（semver），破坏性变更在 `man-ui` 变更日志标注；当前无 registry/semver 发布（GAP-09/11）→ 先 dev-latest/tarball + `mans.lock` | 编辑器 `mans.toml` 固定次版本范围（registry 就绪后） |
-| N-6 | 每个控件有**最小可用测试宿主**（离屏绘制 + 事件注入） | 否则编辑器侧 UI 自动化无法写（18 章，外部 harness） |
-| N-7 | **core portable/no_std**：`core/layout/events/render/text/theme` 不得出现 `fs`/`thread`/`time`/OS 句柄；只依赖语言 core 子集 + arena/allocator + `PlatformSpec`（GAP-20） | `--freestanding` 构建通过；应用 UI core 可移植（系统 UI 是否复用另定） |
-| N-8 | **资源生命周期显式**：字体/纹理/窗口资源 `init → use → close/deinit` 成对；GL-04a 未收口前不依赖自动 Drop | 泄漏测试 + 评审；GAP-06 |
-| N-9 | 控件与数据源**不拥有对方内存**：arena + 稳定 ID；无 `Box`、无用户泛型（GAP-05）、无 `Box<dyn Fn>` | API 评审 + 源码扫描 |
 
 ### 3.6 输入与文本
 
@@ -626,102 +521,6 @@
 
 **规则**：事件载荷只带**标识 + 最小数据**（如 `uri` 而非全文），订阅者按需查询；事件队列**同帧合并**（同一 `uri` 的 `diagnostics_updated` 只处理最后一次）。
 
-### 4.2 默认快捷键（节选；全量在 23 章）
-
-| 命令 | Windows/Linux | 说明 |
-|---|---|---|
-| 命令面板 | `Ctrl+Shift+A` | AS「Find Action」 |
-| 快速打开文件 | `Ctrl+Shift+N` | AS「Go to File」 |
-| 随处搜索 | 双击 `Shift` | AS「Search Everywhere」 |
-| 查找/替换 | `Ctrl+F` / `Ctrl+H` | — |
-| 下一个/上一个命中 | `F3` / `Shift+F3` | — |
-| 跳转定义 | `Ctrl+B`（`Ctrl+单击` 同） | AS 习惯 |
-| 查找引用 | `Alt+F7` | AS |
-| 重命名 | `Shift+F6` | AS |
-| 格式化 | `Ctrl+Alt+L` | AS |
-| 构建 / 运行 | `Ctrl+F9` / `Shift+F10` | AS |
-| 调试 | `Shift+F9` | AS |
-| 切换断点 | `Ctrl+F8` | AS |
-| 单步跳过/进入/跳出 | `F8` / `F7` / `Shift+F8` | AS |
-| 隐藏所有工具窗 | `Ctrl+Shift+F12` | AS |
-| 恢复工具窗 | `Shift+F12` | AS |
-| 终端 | `Alt+F12` | AS |
-| Project / Structure | `Alt+1` / `Alt+7` | AS |
-| Problems | `Alt+6` | AS |
-| 运行 / 调试 / 构建 面板 | `Alt+4` / `Alt+5` / `Alt+0` | **与 AS 不同**（AS 的 Alt+0 是 Commit）；见 07 §3.12 |
-| Inspections | `Alt+3` | **与 AS 不同**（AS 的 Alt+3 是 Find）；本编辑器无 Find 面板 |
-| 下一个错误 | `F2` / `Shift+F2` | 同 AS |
-| 折叠/展开 | `Ctrl+-` / `Ctrl+=`（数字键盘）；`Ctrl+.` 折叠全部 | AS 近似 |
-| 多光标加行 | `Ctrl+Shift+↑/↓` | — |
-| 列选择 | `Alt+拖动`；`Alt+Shift+Insert` 切换列模式 | — |
-
-> ⚠️ **规则**：`Ctrl+Alt+*` 组合在 Linux（AltGr 布局）与部分 Windows 键盘上不可靠 → 只有 `Ctrl+Alt+L`（格式化，AS 惯性）保留，其余一律不用。
-
-### 4.3 `MU-REQ` 与里程碑映射（按 E0 全 Man 重新锚定）
-
-> **✅ 顺序/无障碍定案（2026-12-19 用户“按你的建议来”，ED-53）**：编辑器 UI 已合并入应用 UI；Gate-E 内顺序 **U0→U1→U2（含 E0 P0 MU-REQ）→E0**；E1/E3/E5 的 P1/P2 MU-REQ 在 Gate-E 内补齐。**Gate-E 的 E5 只验 U2 最小 a11y（role/name/键盘可达/焦点可见）；完整 U5 无障碍按 D103 纳入 1.0、排在 Gate-E 之后**（U5 依赖 U3/系统侧、Gate-S 后；不作为 Gate-E 前置；E5 不得以完整 U5 为前置）。驱动库/嵌入式 UI/Pure 不属 Gate-E，Gate-E 前不写实现。见 `Man语言开发\规划清单\Man三环Gate清单.md` §0.3、EOQ-06-05、22 章 ED-53。
-
-| 里程碑 | 必须到位的 `MU-REQ` | 理由 |
-|---|---|---|
-| E0（M2 最小堡垒：壳/文件/编辑/高亮/`--check`/Problems，单平台 30 命令） | P0 全集：01/02/03/04/06/07/08/09/10/11/12/15/16/17/18/20 | 没有布局/编辑面/菜单/对话框/theme/字体/IME 就没有 E0；**E0 前置 U0/U1/U2 + GL-08** |
-| E1（项目树/标签/LSP/补全） | +05/13/14/21（P1：表格/状态栏/dock 浮动/拖放） | 树/表/状态栏/dock 在 E1 到位即可 |
-| E3（DAP） | +19（剪贴板；调试粘贴） | 调试面板要输入与粘贴 |
-| E5（Man GUI） | +22（**已确认 ED-53**：Gate-E 仅 U2 最小 a11y（role/name/键盘可达/焦点可见）；完整 U5 按 D103 纳入 1.0（依赖 U3/Gate-S 后）；**D503：Pure/Gate-S 为最后阶段且当前搁置，U3/U5 随恢复后验收，不阻塞 Gate-E**；E5 不得以完整 U5 为前置） | 最小 a11y 是 Gate-E 要求；完整 U5 另行验收；见上方定案 |
-
-## 5. 实现落点（Man 目标模块，全部 ⬜）
-
-> 仓库现状：`Man编辑器开发\` **只有 `AGENTS.md`**，没有 `src/`、没有 `mans.toml`。下表是**目标形态**，不是现状。
-
-| 模块（目标路径） | 职责 | 依赖 | 状态 |
-|---|---|---|---|
-| `src/ui/shell/window.man` | 根窗口、分区树、`LayoutSpec` 应用 | `man-ui` DockLayout | ⬜ |
-| `src/ui/shell/commands.man` | 命令注册表、id、可用态、分发 | — | ⬜ |
-| `src/ui/shell/menu.man` | 菜单声明（数据）→ MenuBar/ContextMenu | `man-ui` Menu | ⬜ |
-| `src/ui/shell/layout_store.man` | 布局持久化（整数千分比 JSON 子集）、坏数据回退 | 14 章文件系统 | ⬜ |
-| `src/ui/shell/windows.man` | 多窗口 `WindowContext`、共享资源句柄 | shell | ⬜ |
-| `src/ui/panels/project.man` | Project 树（文件 + `.mans` 库 + workspace） | Tree、14 章 | ⬜ |
-| `src/ui/panels/structure.man` | 大纲（LSP documentSymbol 优先 / 词法兜底） | Tree、11 章 | ⬜ |
-| `src/ui/panels/problems.man` | 问题列表、过滤、跳转 | Table、11 章 | ⬜ |
-| `src/ui/panels/inspections.man` | 检查结果（`#[override]`/unsafe/`no_alloc` 提示，见 10 章） | Tree/Table | ⬜ |
-| `src/ui/panels/notifications.man` | 通知历史 + toast 队列 | Toast | ⬜ |
-| `src/ui/panels/build_run.man` | 构建/运行输出、错误定位 | 13 章 | ⬜ |
-| `src/ui/panels/debug.man` | 断点/变量/调用栈/内存/反汇编 | 12 章、Table/Tree | ⬜ |
-| `src/ui/panels/terminal.man` | 终端仿真 + PTY 适配 | host backend | ⬜ |
-| `src/ui/editor/surface.man` | 编辑面装配：gutter/minimap/装饰/命中 | `man-ui` Editor | ⬜ |
-| `src/ui/editor/gutter.man` | 行号/折叠/断点/诊断标记 | 08/09/12 | ⬜ |
-| `src/ui/editor/minimap.man` | 缩略图（token 色） | 09 | ⬜ |
-| `src/ui/editor/diff.man` | 并排/统一 diff | 08 | ⬜ |
-| `src/ui/editor/find.man` | 查找替换（RE2 子集） | 08 | ⬜ |
-| `src/ui/input/keymap.man` | 快捷键表、冲突检测、平台覆盖 | 设置 | ⬜ |
-| `src/ui/input/dispatch.man` | 键事件 → 命令（冒泡 + 焦点作用域） | 命令表 | ⬜ |
-| `src/ui/input/ime.man` | IME 状态机（§3.6.2） | `man-ui` IME | ⬜ |
-| `src/ui/input/dnd.man` | 拖放路由（文件/文本/tab/panel） | `man-ui` DnD | ⬜ |
-| `src/ui/input/a11y.man` | 语义树、播报、焦点顺序 | `man-ui` a11y | ⬜ |
-| `src/ui/theme/style.man` | **AS 映射与 token 使用**：消费 man-ui 主题 API（token 默认值/热切换由 man-ui 提供），**不实现 loader** | man-ui theme（U2） | ⬜ |
-| `src/ui/platform/host.man` | 平台适配接口（PTY/剪贴板/DPR/字体路径/IME 后端） | U2 backend（需 GL-08） | ⬜ |
-
-**依赖与顺序**：
-
-```text
-man-ui P0（MU-REQ 01/02/03/04/06/07/08/09/10/11/12/15/16/17/18/20；U1 core + U2 host backend = GL-08）
-   └─► ui/shell（窗口/布局/命令/菜单）
-          └─► ui/editor/surface + ui/panels/problems
-                 └─► ui/input（keymap/dispatch/ime）+ ui/theme（AS 映射，token 来自 man-ui）
-                        └─► 其余 panels（project/structure/build/debug/terminal）
-```
-
-**E5 阻塞条件（必须先在 21 章登记并映射语言 GAP）**：
-
-| 阻塞 | 依赖 | 现状（校准日 2026-12-14，以 status 为准） |
-|---|---|---|
-| L8/L9 核心容器与回调 | L8/L9 | 🟡 核心已落地/收口；`HashMap`/`Box`/用户泛型（GAP-05）未做 |
-| 用户泛型（约束避开） | GAP-05 | ⬜ 未做；v1 用具体类型 + arena/稳定 ID |
-| RAII/Drop 收口 | GL-04a（GAP-06） | 🟡 部分（`drop(v)`/move/部分隐式 Drop）；Drop trait/泛型 move/`panic=abort` 未做 |
-| `man-ui` U1/U2（core portable/no_std） | U1/U2 | ⬜ 无源码、未开工 |
-| host backend（窗口/字体/IME/交换缓冲） | **GL-08（24 章）+ GAP-20** | ⬜ 规范已写、实现全 ⬜ |
-| `lanc lsp` semantic tokens / LSP 语言智能（09 章装饰需要） | **GAP-21** | ⬜ 只有诊断 + hover/inlay ✅（以 14/21 章为准） |
-| 线程/多窗口共享（如需并发后端） | GAP-03（23 章） | ⬜ 规范已写、实现全 ⬜；v1 单线程 |
-
 ## 6. 验收与测试（ET-06-xx）
 
 | 编号 | 测试 | 方法 | 通过判据 |
@@ -745,43 +544,11 @@ man-ui P0（MU-REQ 01/02/03/04/06/07/08/09/10/11/12/15/16/17/18/20；U1 core + U
 | ET-06-17 | **Man-only 终态** | 发布包依赖树 + 源码扫描 + `scripts\check-bootstrap.ps1` | 无引导壳/Tauri/WebView/Rust/TS 核心；`src/` 全 Man；UI 来自 man-ui 发布包 |
 | ET-06-18 | 无 WebView 残留 | E5 产物依赖树 + 进程快照 + 断网安装 | W-1..W-7 全过（§3.10） |
 
-## 7. 状态
 
-| 能力 | 状态 | 依据 |
-|---|---|---|
-| 布局分区/尺寸/回退 | ⬜ 目标 | 无源码；本章为规范 |
-| dock/浮动/全屏/聚焦/多窗口 | ⬜ 目标 | 同上 |
-| `man-ui` 控件（MU-REQ-01..22） | ⬜ **未实现/未开工** | `Man应用ui库\` 尚无源码；core 必须 portable/no_std |
-| 键盘模型/快捷键表 | ⬜ 目标 | — |
-| IME 状态机 | ⬜ 目标；**依赖 GL-08** | 平台后端由 U2 提供 |
-| 剪贴板/拖放/鼠标 | ⬜ 目标 | — |
-| 焦点/Tab 导航/无障碍 | ⬜ 目标（完整版 U5） | — |
-| 渲染预算/脏矩形/字体回退/DPI/主题热更新 | ⬜ 目标；**60fps 依赖 GL-08** | — |
-| 编辑面/gutter/minimap/diff/搜索/问题/终端/大纲 | ⬜ 目标 | — |
-| 命令面板/可配置 keymap | ⬜ 目标 | — |
-| `bootstrap/` | ⬜ 不存在；只允许 mock/probe/夹具/benchmark（路线收口） | 非产品路径；CI 门见 05 章 §3.8 |
-| E5 Man GUI | ⬜ 阻塞（U1/U2 + GL-08；L8/L9 核心已落地以 status 为准） | HC-10；GAP-20 |
-| 拼写检查 | ✅ **设计决定不做** | 标识符非自然语言；避免误报（§3.8.1） |
-| 富文本复制 | ✅ **设计决定不做（v1）** | §3.6.3 |
+> 📦 **D508 归档**：本章 「5. 实现落点（Man 目标模块，全部 ⬜）」；「7. 状态」；「8. 开放问题（EOQ）」；「9. 交叉引用」；「3.5 应用+编辑器 UI 库依赖契约（编辑器侧需求清单；规范副本已合并至应用 UI 仓）」 已移出正文，原文见备份 `C:\Users\20823\Desktop\Man大文件\token-slim-2027-01-01\Man编辑器开发\设计文档\06-UI框架与man-ui集成.md`；定位见 `设计文档\archive\token-slim-2027-01-01\INDEX.md`。正文规范/验收要求不变。
 
-## 8. 开放问题（EOQ）
 
-| 编号 | 问题 | 影响 | 建议 |
-|---|---|---|---|
-| EOQ-06-01 | `man-ui` 组件粒度：编辑器要"代码编辑面"，U1 只想给"绘制原语 + 文本布局"，谁负责视口/命中/光标？ | 决定 MU-REQ-07 的边界与工作量 | 建议 U1 提供 `code::Editor` 骨架（视口/命中/caret），编辑器的文本引擎与装饰层通过 **arena + 稳定 ID + `&dyn`** 注入（不用闭包式 provider/`Box`） |
-| EOQ-06-02 | 多窗口共享 LSP 进程 vs 每窗口一个 | 内存/诊断路由/崩溃影响面 | 建议按 workspace 根共享；同根多窗口路由诊断 |
-| EOQ-06-03 | 布局持久化用"千分比"还是像素 | 跨 DPI 一致性 vs 实现简单 | 建议千分比（像素在 DPI 变化后失真） |
-| EOQ-06-04 | 命令/菜单/对话框声明文件的**单一源**与跨章一致（23 章表 vs 代码注册表） | Man-only 终态下的契约漂移 | 建议声明数据文件归编辑器仓库 `ui/decl/`，由契约快照脚本（21 章机制）生成/校验，**不再有两套实现** |
-| EOQ-06-05 | 无障碍在 E0–E2（Man + man-ui U2 最小集）做到什么程度 | 是否要等 U5 完整语义树 | **已解决（2026-12-19 用户，ED-53）**：Gate-E E5 只验 U2 最小集（role/name/键盘可达/焦点可见）；完整 U5 按 D103 纳入 1.0、排在 Gate-E 后；不再把 U5 作为 Gate-E 前置 |
-| EOQ-06-06 | 编辑器是否允许 30fps 降级模式（超大文件） | UX 与"60fps"承诺冲突 | 建议允许，但必须在状态栏显示"性能模式"并在 17 章写清触发条件 |
-| EOQ-06-07 | 浮动窗口能否跨进程/独立顶层窗口（Wayland 限制） | Linux Wayland 下多窗口行为 | **D500 已定（定位条右键窗口）**：Windows/X11 完整验收独立窗口置顶/移动/缩放/位置大小记忆；Wayland 允许独立窗口，但置顶/位置记忆依合成器（不因 Wayland 阻塞 Gate-E）；其余浮动 panel 行为按 06/15 既有边界 |
-| EOQ-06-08 | `Ctrl+Alt+*` 在 AltGr 布局的可用性 | 快捷键冲突 | 已在 §4.2 禁止；需 23 章 keymap 校验器实现该规则 |
-| EOQ-06-09 | **host backend 开工门**：GL-08 未落地时 U2/IME/60fps 全部阻塞 | E0/E2 排期 | 按 man-ui v1.1：U2 host backend 等 **GL-08（24 章）**；U1 core 可先 headless（Gate-L 后），**不得用 Rust/TS 临时控件顶上** |
-| EOQ-06-10 | **token 单一源**：man-ui theme 模块拥有 token API/默认值，07 章只做 AS 映射 | 两处定义会漂移 | 建议 07 章删除 loader 设计，只保留 AS 映射/使用说明；编辑器 `ui/theme/style.man` 只消费 man-ui API |
+> 📦 **D508 归档**：本章 「1. 本章范围」；「2. 硬约束映射」 已移出正文，原文见备份 `C:\Users\20823\Desktop\Man大文件\token-slim-2027-01-01\Man编辑器开发\设计文档\06-UI框架与man-ui集成.md`；定位见 `设计文档\archive\token-slim-2027-01-01\INDEX.md`。正文规范/验收要求不变。
 
-## 9. 交叉引用
 
-- **本章上游**：`Man编辑器开发\AGENTS.md`；`Man应用ui库\AGENTS.md`；`Man应用ui库\docs\editor-ui-requirements.md`（编辑器 UI 需求单一来源）；`Man应用ui库\docs\Man应用ui库-开发规划清单.md` **v1.3（2026-12-19 编辑器 UI 合并）**；README §1 HC-02/03/04/05/12；25 章（护城河/最小堡垒）。
-- **本章下游**：02（AS 风格总纲，布局与本章一致）、07（AS 映射与 token 使用；token 单源在 man-ui）、08（文本引擎，编辑面数据源）、09（装饰层接口）、10（导航/检查）、11（LSP 客户端，`diagnostics_updated`）、12（DAP 面板）、13（CLI/构建/终端）、17（EP 性能指标）、18（ET/UI 自动化）、23（快捷键与命令全表）。
-- **契约/缺口登记**：21 章（LSP 语言智能 = **GAP-21**；E5 阻塞条件）、22 章（EOQ-06-01..10）、19 章（工作区信任影响拖放导入）。
-- **语言侧**（校准日 2026-12-14，以 status 为准）：语言文档 14 章 §3.5（LSP：`textDocumentSync=1` 全量、临时 uri、无 tags/version；**hover/inlay hint ✅**、completion/definition/rename/semanticTokens/codeAction/documentSymbol 无 → **GAP-21**）；17 章（L8/L9 现状见 status）；**23 章（并发/内存模型 GAP-03）、24 章（平台契约/host std GAP-20/GL-08）**。
+> 📦 **D508 归档**：本章 「4.2 默认快捷键（节选；全量在 23 章）」；「4.3 `MU-REQ` 与里程碑映射（按 E0 全 Man 重新锚定）」 已移出正文，原文见备份 `C:\Users\20823\Desktop\Man大文件\token-slim-2027-01-01\Man编辑器开发\设计文档\06-UI框架与man-ui集成.md`；定位见 `设计文档\archive\token-slim-2027-01-01\INDEX.md`。正文规范/验收要求不变。

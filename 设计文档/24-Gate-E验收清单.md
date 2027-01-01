@@ -105,22 +105,6 @@
 | GE-04-4 | 库 dogfood 闭环与诊断一致性 | C-20/C-21：编辑→诊断→构建→库测试/文档闭环；诊断与 `lanc --check --diag-format json` 位置一致；定位条/多标签/实时刷新按 27 章验收 | 闭环日志 + 诊断 diff + 定位条验收记录 | CI job `gate-e/ge04-4` | 编辑器评审 + 语言契约负责人 | 诊断位置不一致不可 waiver；库测试/文档按 GE-04-2 的实际能力记录，不伪造 | ⬜ |
 | GE-04-5 | 记录库 dogfood 暴露的缺口 | 逐条记录本次闭环暴露的语言/驱动/调试/UI/定位条缺口（含复现命令），回写 22 章/本章 §8 | `docs/gate-e/gap-report-<date>.md` + 22 章 diff | CI job `gate-e/ge04-5`（文档检查） | 编辑器评审 + 项目负责人 | 不可 waiver | ⬜ |
 
-### 4.1 历史/ISO-revival：原 R3 内核/QEMU/panic/串口/裸机 DAP（**不属 Gate-E 判定；保留证据**）
-
-> 以下为旧 GE-04 的 R3 条款原文摘录，2027-01-01 D500 后**移出 Gate-E**，保留为历史与 **ISO-revival（ISO 模式恢复时）**验收依据；原证据/命令/CI 记录不删除。Gate-E 不以本节任何一项判定；不得把本节旧 R3 结果当 Gate-E 通过证据。
-
-| 原编号 | 原判定（历史/ISO-revival） | 原命令/证据 | 原阶段/备注 |
-|---|---|---|---|
-| 原 GE-04-1 | R2 编辑器打开 R3 内核工程；编辑并保存；`lanc build --target x86_64-unknown-none` 成功 | C-20（旧）；CI `gate-e/ge04-1`（旧） | **移出 Gate-E**；随 ISO 模式恢复验收；旧 R3 证据保留 |
-| 原 GE-04-2 | 编辑→构建→QEMU 启动；串口出现预期标记 | C-12（旧 QEMU）；CI `gate-e/ge04-2`（旧） | **移出 Gate-E**；ISO-revival；原 QEMU/串口证据保留 |
-| 原 GE-04-3 | DAP 行断点/单步/寄存器（对 R3 工程）；freestanding 用机器级证据 | C-21（旧）；CI `gate-e/ge04-3`（旧） | **移出 Gate-E**；裸机 DAP/ISO-revival；保留旧 waiver 说明（不宣称源码级） |
-| 原 GE-04-4 | 串口/panic 帧面板 | C-12（旧）；CI `gate-e/ge04-4`（旧） | **移出 Gate-E**；ISO-revival；原证据保留 |
-| 原 GE-04-5 | 记录语言/驱动/调试缺口（原 R3 闭环） | 旧 gap-report/CI `gate-e/ge04-5`（旧） | **历史/ISO-revival 保留**；新 GE-04-5 改记库 dogfood 缺口，旧记录不删除 |
-
-> 历史口径：GE-04 原对齐 GL-06“R2 编辑 R3”，旧证据与 waiver 记录保留在历史台账/CI；D500 后 Gate-E 的 GL-06 对齐改为“库项目 dogfood”。本节只作 ISO-revival 输入，不改变 D500 的两级验收。
-
----
-
 ## 5. 信任门（TG，与 GE-01..GE-04 并列，不替代其编号）
 
 | # | 判定 | 命令/API | 产物 | CI 证据 | 签核人 | 降级/waiver 规则 | 状态 |
@@ -288,3 +272,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests\gate-e\run-plugins.ps1
 > 追加 waiver 时必须同时更新：本表 + §6 结论的 waiver 计数 + 对应项状态说明；未登记的降级 = 未通过。
 >
 > **D500 GAP-11 限时 waiver 规则（E-05）**：仅允许 E0–E1 阶段登记；须证明全量同步路径仍达性能门（诊断 p95 <200ms/相关 EP）；到期条件固定为 **E2 前必须关闭**；登记必须写 `W-GAP11-##`、到期条件、降级行为与签核；**GAP-21/GAP-22 为 Gate-E 入口硬条件，不可 waiver**。E2 起 GAP-11 未关闭即 Gate-E 失败。Gate-L 清单不改。
+
+
+> 📦 **D508 归档**：本章 「4.1 历史/ISO-revival：原 R3 内核/QEMU/panic/串口/裸机 DAP（**不属 Gate-E 判定；保留证据**）」 已移出正文，原文见备份 `C:\Users\20823\Desktop\Man大文件\token-slim-2027-01-01\Man编辑器开发\设计文档\24-Gate-E验收清单.md`；定位见 `设计文档\archive\token-slim-2027-01-01\INDEX.md`。正文规范/验收要求不变。
